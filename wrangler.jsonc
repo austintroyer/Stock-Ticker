@@ -1,0 +1,8 @@
+{
+  // Cloudflare Worker that serves the Stock Ticker website (static files in ./public)
+  "name": "morning-star-66b2",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public"
+  }
+}
