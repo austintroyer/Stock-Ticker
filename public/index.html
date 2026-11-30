@@ -1900,6 +1900,7 @@ const ST_AVATARS=(()=>{
  const retry=el=>{const n=+(el.dataset.r||0);if(n>=4||el.src.startsWith('data:'))return;el.dataset.r=n+1;setTimeout(()=>{el.src=el.src.split('?')[0]+'?r='+Date.now()},800*(n+1))};
  return {list:L,get,svg,fallback,retry};
 })();
+window.ST_AVATARS=ST_AVATARS; // the website's lobby and account button use these too
 /* AVATARS-END */
 
 {
