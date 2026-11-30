@@ -247,17 +247,19 @@ async function cleanup(){try{const last=+LS.get('st-clean')||0;if(Date.now()-las
   const t=Math.max(+ma||0,+gt||0);if(t&&t<cut)await gone(c)}}catch(e){}}
 /* ---- landing screen: start or join a game ---- */
 function landing(msg){return new Promise(res=>{
- const el=document.createElement('div');el.className='stl';el.innerHTML=`<div class="stlc">
-  <div class="stla"><h1>Stock Ticker</h1>
-  <button class="stlme" id="stlMe" type="button">Playing as <b id="stlMeN">${esc(savedName())}</b> <span>✎ Edit</span></button>
-  ${authUser?`<p class="stlacct">${esc(authUser.email||'Signed in')} · <button type="button" id="stlOut">Sign out</button></p>`:''}
-  ${msg?`<p class="stlm">${esc(msg)}</p>`:''}
-  <button class="btn" id="stlNew">Start a new game</button>
-  </div>
-  <div class="stlg"><b>Game lobby</b><ol id="stlList"><li class="none">Looking for games…</li></ol></div>
+ const nm=savedName(),ini=esc((nm.trim()[0]||'?').toUpperCase());
+ const el=document.createElement('div');el.className='stl stlhome';el.innerHTML=`<div class="stlc">
+  <div class="stlbar"><h1>Stock Ticker</h1>
+   <div class="stlacc"><span class="stlav" id="stlAv" aria-hidden="true">${ini}</span>
+    <div class="stlwho"><button class="stlme" id="stlMe" type="button" title="Change your name">Playing as <b id="stlMeN">${esc(nm)}</b> <span>✎ Edit</span></button>
+    ${authUser?`<p class="stlacct"><span class="stlem">${esc(authUser.email||'Signed in')}</span> <span class="stlsep">·</span> <button type="button" id="stlOut">Sign out</button></p>`:''}</div></div></div>
+  <div class="stlmain">
+   ${msg?`<p class="stlm">${esc(msg)}</p>`:''}
+   <div class="stlhead"><b class="stlh">Game lobby</b><button class="btn" id="stlNew">Start a new game</button></div>
+   <div class="stlg stlgames"><b>Game lobby</b><ol id="stlList"><li class="none">Looking for games…</li></ol></div></div>
   <div class="stlg stlo"><b>Online now</b><ul id="stlOn"><li class="none">Looking…</li></ul></div></div>`;
  document.body.appendChild(el);document.title='Game lobby · Stock Ticker';
- $('#stlMe').onclick=async()=>{const n=await askName(savedName());$('#stlMeN').textContent=n;presence()};
+ $('#stlMe').onclick=async()=>{const n=await askName(savedName());$('#stlMeN').textContent=n;$('#stlAv').textContent=(n.trim()[0]||'?').toUpperCase();presence()};
  {const so=$('#stlOut');if(so)so.onclick=async()=>{if(await confirmBox('Sign out?','You can sign back in any time. Your games and stocks stay with your account.','Sign out'))signOut()}}
  $('#stlNew').onclick=()=>{alive=false;el.remove();res({act:'new'})};
  const list=$('#stlList');let alive=true;
