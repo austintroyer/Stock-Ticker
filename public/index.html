@@ -2012,11 +2012,11 @@ function pickAvatar(opts){opts=opts||{};return new Promise(res=>{const cur=myAv(
  const el=document.createElement('div');el.className='avpick';el.setAttribute('role','dialog');el.setAttribute('aria-label','Choose your character');
  const tiles=ST_AVATARS.list.map(a=>`<button type="button" class="avt${a.id===sel?' on':''}" data-av="${a.id}" aria-label="${esc(a.name)}"><span class="av">${ST_AVATARS.svg(a.id)}</span><b>${esc(a.name)}</b></button>`).join('');
  el.innerHTML=`<div class="avpc"><h2>${esc(opts.title||'Choose your character')}</h2>
-  <div class="avsel"><span class="av avbig" id="avBig"></span><div><b id="avNm"></b><p id="avQk"></p></div></div>
+  <div class="avsel"><span class="av avbig" id="avBig"></span><div><b id="avNm"></b></div></div>
   <div class="avg">${tiles}</div>
   <div class="avbtns"><button class="btn" id="avOk" type="button">${esc(opts.ok||'Save')}</button><button class="avx" id="avNo" type="button">${esc(opts.cancel||'Cancel')}</button></div></div>`;
  document.body.appendChild(el);
- const show=()=>{const a=ST_AVATARS.get(sel);$('#avBig').innerHTML=ST_AVATARS.svg(sel);$('#avNm').textContent=a.name;$('#avQk').textContent=a.quirk;
+ const show=()=>{const a=ST_AVATARS.get(sel);$('#avBig').innerHTML=ST_AVATARS.svg(sel);$('#avNm').textContent=a.name;
   el.querySelectorAll('.avt').forEach(b=>b.classList.toggle('on',b.dataset.av===sel))};show();
  const done=v=>{removeEventListener('keydown',key,true);el.remove();res(v)};
  const key=e=>{if(e.key==='Escape'){e.preventDefault();done(null)}};addEventListener('keydown',key,true);
