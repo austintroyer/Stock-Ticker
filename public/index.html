@@ -1865,26 +1865,26 @@ body.mr .av.avm{width:30px;height:30px}
 /* ---------- player characters: 20 comic trader portraits (WebP pictures; the website build turns them into cached files) ---------- */
 const ST_AVATARS=(()=>{
  const L=[
- ['tycoon','The Tycoon','a/av-tycoon.18359a9c.webp'],
- ['don','The Don','a/av-don.502887cb.webp'],
- ['margin','Lady Margin','a/av-margin.cb7ac83b.webp'],
- ['panic','Panic Pete','a/av-panic.e1e2bf8a.webp'],
- ['baron','Baron von Bonds','a/av-baron.36bc0217.webp'],
- ['tom','Ticker-Tape Tom','a/av-tom.295edf6e.webp'],
- ['bull','The Bull','a/av-bull.ec700768.webp'],
- ['bear','The Bear','a/av-bear.584785f8.webp'],
- ['crude','Cowboy Crude','a/av-crude.a5a55f34.webp'],
- ['granny','Granny Goldbars','a/av-granny.98272617.webp'],
- ['shark','The Shark','a/av-shark.e82b9fea.webp'],
- ['frank','Floor Frank','a/av-frank.c7843ce4.webp'],
- ['whale','The Whale','a/av-whale.8b56aff4.webp'],
- ['fortune','Madame Fortune','a/av-fortune.81016507.webp'],
- ['prof','The Professor','a/av-prof.148e1a86.webp'],
- ['lou','Lucky Lou','a/av-lou.81ba0809.webp'],
- ['ceo','The CEO','a/av-ceo.f210b031.webp'],
- ['sam','Uncle Sam-u-el','a/av-sam.f7f82d29.webp'],
- ['intern','The Intern','a/av-intern.60d8bf98.webp'],
- ['gus','Gold Rush Gus','a/av-gus.68971ebc.webp']
+ ['tycoon','The Tycoon','a/av-tycoon.7f3a5cee.webp'],
+ ['don','The Don','a/av-don.59640669.webp'],
+ ['margin','Lady Margin','a/av-margin.d8dec0b1.webp'],
+ ['panic','Panic Pete','a/av-panic.2285d3de.webp'],
+ ['baron','Baron von Bonds','a/av-baron.e690a776.webp'],
+ ['tom','Ticker-Tape Tom','a/av-tom.d12db770.webp'],
+ ['bull','The Bull','a/av-bull.22c80143.webp'],
+ ['bear','The Bear','a/av-bear.bf1b831d.webp'],
+ ['crude','Cowboy Crude','a/av-crude.8d2f5826.webp'],
+ ['granny','Granny Goldbars','a/av-granny.6e28c4bf.webp'],
+ ['shark','The Shark','a/av-shark.124e6a64.webp'],
+ ['frank','Floor Frank','a/av-frank.24902fb4.webp'],
+ ['whale','The Whale','a/av-whale.671a3235.webp'],
+ ['fortune','Madame Fortune','a/av-fortune.277a00ca.webp'],
+ ['prof','The Professor','a/av-prof.1529bfcd.webp'],
+ ['lou','Lucky Lou','a/av-lou.e1bd2de3.webp'],
+ ['ceo','The CEO','a/av-ceo.5f688f5e.webp'],
+ ['sam','Uncle Sam-u-el','a/av-sam.55572f04.webp'],
+ ['intern','The Intern','a/av-intern.969bebb0.webp'],
+ ['gus','Gold Rush Gus','a/av-gus.1d1657d1.webp']
  ].map(([id,name,b])=>({id,name,src:b.length<90?b:'data:image/webp;base64,'+b}));
  const byId=Object.fromEntries(L.map(a=>[a.id,a]));
  // players who picked one of the earlier drawn characters keep the closest new one
@@ -1893,8 +1893,10 @@ const ST_AVATARS=(()=>{
  const get=id=>byId[id]||byId[OLD[id]]||null;
  // someone who hasn't picked yet gets a steady default from their id
  const fallback=key=>L[hash(key)%L.length].id;
- const svg=(id,key)=>{const a=get(id)||get(fallback(key));return `<img src="${a.src}" alt="" draggable="false" decoding="async">`};
- return {list:L,get,svg,fallback};
+ const svg=(id,key)=>{const a=get(id)||get(fallback(key));return `<img src="${a.src}" alt="" draggable="false" decoding="async" onerror="ST_AVATARS.retry(this)">`};
+ // a picture that fails to load (patchy signal, site mid-update) tries again a few times
+ const retry=el=>{const n=+(el.dataset.r||0);if(n>=4||el.src.startsWith('data:'))return;el.dataset.r=n+1;setTimeout(()=>{el.src=el.src.split('?')[0]+'?r='+Date.now()},800*(n+1))};
+ return {list:L,get,svg,fallback,retry};
 })();
 /* AVATARS-END */
 
