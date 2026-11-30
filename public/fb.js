@@ -139,14 +139,25 @@ function signIn(){return new Promise(async res=>{const A=fauth();if(!A){res(null
   busy(true);try{await A.sendPasswordResetEmail(em);msg('Check your email for a link to reset your password.',true)}catch(e){fail(e)}busy(false)}})}
 /* your name lives with your account, so it's the same on every device */
 const firstName=n=>String(n||'').trim().split(/\s+/)[0].slice(0,20);
-async function loadProfile(u){const R=fire();try{const v=(await R.ref('users/'+u.uid).get()).val()||{};const n=String(v.name||'').trim();if(n)LS.set('ticker-night-name',n);if(v.avatar)LS.set('st-avatar',v.avatar)}catch(e){}}
+async function loadProfile(u){const R=fire();try{const v=(await R.ref('users/'+u.uid).get()).val()||{};const n=String(v.name||'').trim();if(n)LS.set('ticker-night-name',n);LS.set('st-avatar',v.pic&&v.avatar?v.avatar:'');if(v.pic&&v.avatar&&window.ST_AVATARS){ST_AVATARS.set(u.uid,v.avatar,v.pic);picKeep(u.uid,v.avatar,v.pic)}}catch(e){}}
 function saveProfile(){const R=fire(),n=savedName();if(!R||!authUser||!n)return;R.ref('users/'+authUser.uid).update({name:n,at:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})}
 window.STNameSaved=()=>saveProfile();
 /* your character: saved with your account, shown to everyone online */
-const myAvatar=()=>{const a=LS.get('st-avatar');return a&&window.ST_AVATARS&&ST_AVATARS.get(a)?ST_AVATARS.get(a).id:(window.ST_AVATARS?ST_AVATARS.fallback(myId()):'')};
-const avSpan=(id,a,cls)=>window.ST_AVATARS?`<span class="av ${cls||''}">${ST_AVATARS.svg(a,id)}</span>`:'';
-window.STAvatarSaved=a=>{const R=fire();if(R&&authUser)R.ref('users/'+authUser.uid).update({avatar:a}).catch(()=>{});presBeat&&presBeat();
- const b=document.getElementById('stlAv');if(b)b.innerHTML=avSpan(myId(),a,'avacc')};
+const myAvatar=()=>LS.get('st-avatar')||'';
+const avSpan=(id,a,cls,nm)=>window.ST_AVATARS?`<span class="av ${cls||''}">${ST_AVATARS.svg(a,id,nm)}</span>`:'';
+const picCache=uid=>{try{return JSON.parse(localStorage.getItem('st-pic:'+uid)||'null')}catch(e){return null}};
+const picKeep=(uid,v,d)=>{try{if(d)localStorage.setItem('st-pic:'+uid,JSON.stringify({v,d}));else localStorage.removeItem('st-pic:'+uid)}catch(e){}};
+const accBtn=()=>{const b=document.getElementById('stlAv');if(b)b.innerHTML=avSpan(myId(),myAvatar(),'avacc',savedName())};
+let picsTick=0;const picsChanged=()=>{clearTimeout(picsTick);picsTick=setTimeout(()=>{accBtn();try{window.STPicsChanged&&STPicsChanged()}catch(e){}try{window.STLobbyRedraw&&STLobbyRedraw()}catch(e){}},60)};
+/* someone's picture: fetched once per version, then kept on this device */
+const picBusy={};
+window.STNeedPic=(uid,v)=>{if(!uid||!v||picBusy[uid]===v)return;picBusy[uid]=v;
+ const c=picCache(uid);if(c&&c.v===v&&c.d){ST_AVATARS.set(uid,v,c.d);picsChanged();return}
+ const R=fire();if(!R)return;R.ref('users/'+uid+'/pic').get().then(sn=>{const d=sn.val();if(typeof d==='string'&&d.startsWith('data:image/')){ST_AVATARS.set(uid,v,d);picKeep(uid,v,d);picsChanged()}}).catch(()=>{delete picBusy[uid]})};
+/* save (or remove) your own picture with your account */
+window.STSavePic=async d=>{const R=fire();if(!R||!authUser)throw new Error('not signed in');const v=d?'p'+Date.now().toString(36):'';
+ await R.ref('users/'+authUser.uid).update({pic:d||null,avatar:v});LS.set('st-avatar',v);ST_AVATARS.set(myId(),v,d);picKeep(myId(),v,d);picBusy[myId()]=v;
+ presBeat&&presBeat();picsChanged();return v};
 /* first sign-in on a device that played before accounts: move that device's seats (and games it hosts) to the account */
 async function migrateOld(u){const old=LS.get('st-uid');if(!old||old===u.uid||LS.get('st-moved-'+old))return;const R=fire();
  try{const lob=(await R.ref('lobby').orderByChild('at').limitToLast(60).get()).val()||{};
@@ -252,10 +263,10 @@ async function cleanup(){try{const last=+LS.get('st-clean')||0;if(Date.now()-las
   const t=Math.max(+ma||0,+gt||0);if(t&&t<cut)await gone(c)}}catch(e){}}
 /* ---- landing screen: start or join a game ---- */
 function landing(msg){return new Promise(res=>{
- const nm=savedName(),ini=avSpan(myId(),myAvatar(),'avacc')||esc((nm.trim()[0]||'?').toUpperCase());
+ const nm=savedName(),ini=avSpan(myId(),myAvatar(),'avacc',nm)||esc((nm.trim()[0]||'?').toUpperCase());
  const el=document.createElement('div');el.className='stl stlhome';el.innerHTML=`<div class="stlc">
   <div class="stlbar"><h1>Stock Ticker</h1>
-   <div class="stlacc"><button type="button" class="stlav" id="stlAv" title="Choose your character" aria-label="Choose your character">${ini}</button>
+   <div class="stlacc"><button type="button" class="stlav" id="stlAv" title="Your picture" aria-label="Change your picture">${ini}</button>
     <div class="stlwho"><button class="stlme" id="stlMe" type="button" title="Change your name">Playing as <b id="stlMeN">${esc(nm)}</b> <span>✎ Edit</span></button>
     ${authUser?`<p class="stlacct"><span class="stlem">${esc(authUser.email||'Signed in')}</span> <span class="stlsep">·</span> <button type="button" id="stlOut">Sign out</button></p>`:''}</div></div></div>
   <div class="stlmain">
@@ -278,13 +289,14 @@ function landing(msg){return new Promise(res=>{
  // the list stays live: after the first download the database only sends what changed (it used to re-download the whole list every 5 s)
  let lv=null,lref=null,lt=0;const lh=sn=>{lv=sn.val()||{};if(alive){clearTimeout(lt);load()}else try{lref.off('value',lh)}catch(e){}};
  {const R=fire();lref=R.ref('lobby');if(lref.orderByChild)lref=lref.orderByChild('at').limitToLast(30);lref.on('value',lh)}
+ window.STLobbyRedraw=()=>{if(alive)load()};
  const load=async()=>{if(!alive){try{lref.off('value',lh)}catch(e){}return}if(lv===null){lt=setTimeout(load,300);return}try{const R=fire();
    const v=lv,now=Date.now();
    const g=Object.entries(v).map(([code,x])=>({code,...x})).filter(x=>x&&!x.ended&&x.at&&now-x.at<(x.q?150e3:STALE_MS)).sort((a,b)=>b.at-a.at);
    let osAll={};
    try{const os=(await R.ref('online').get()).val()||{};osAll=os;const me=myId(),gm=Object.fromEntries(g.map(x=>[x.code,x])),on=$('#stlOn');
     const ppl=Object.entries(os).filter(([,x])=>x&&x.n&&x.at&&now-x.at<150000).sort((a,b)=>(a[0]===me?-1:b[0]===me?1:String(a[1].n).localeCompare(b[1].n)));
-    if(on)on.innerHTML=ppl.length?ppl.map(([id,x])=>`<li><i class="dot"></i>${avSpan(id,x.a,'avon')}<span>${esc(x.n)}${id===me?' <em>(you)</em>':''}</span><small>${x.g?(gm[x.g]&&gm[x.g].name?'in '+esc(gm[x.g].name):'in a game'):'here'}</small></li>`).join(''):'<li class="none">Nobody else yet</li>'}catch(e){const on=$('#stlOn');if(on)on.innerHTML='<li class="none">Can’t see who’s online</li>'}
+    if(on)on.innerHTML=ppl.length?ppl.map(([id,x])=>`<li><i class="dot"></i>${avSpan(id,x.a,'avon',x.n)}<span>${esc(x.n)}${id===me?' <em>(you)</em>':''}</span><small>${x.g?(gm[x.g]&&gm[x.g].name?'in '+esc(gm[x.g].name):'in a game'):'here'}</small></li>`).join(''):'<li class="none">Nobody else yet</li>'}catch(e){const on=$('#stlOn');if(on)on.innerHTML='<li class="none">Can’t see who’s online</li>'}
    const qs=g.filter(x=>x.q),run=g.filter(x=>!x.q);
    const qHtml=qs.map(x=>{const w=x.qn?String(x.qn):'';return`<li><button class="q" data-q="${esc(x.code)}"><span class="gc">+</span><span class="gp">${esc(x.name||'New game')}</span><span class="gr">Join Game Queue</span><span class="ga"><i class="qlive"></i>Starting soon · ${w?'waiting: '+esc(w):'nobody yet'}</span></button></li>`}).join('');
    const live=Object.values(osAll).filter(o=>o&&o.n&&o.g&&o.at&&now-o.at<150000);
@@ -349,7 +361,6 @@ async function boot(){
  if(u){authUser=u;window.ST_ACCOUNTS=true;await migrateOld(u);await loadProfile(u)}
  if(!savedName())await askName('',u?firstName(u.displayName):'');
  saveProfile();
- if(!LS.get('st-avatar')&&!LS.get('st-av-asked')&&window.STPickAvatar){LS.set('st-av-asked','1');await STPickAvatar({title:'Pick your character',ok:'Let’s go',cancel:'Skip for now'})}
  presence();
  return pickGame(codeFromUrl());
 }

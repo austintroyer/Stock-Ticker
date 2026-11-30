@@ -1739,10 +1739,21 @@ body.pc3 #qtbar .qtc.pc .qtr button{font-size:11px!important;padding-left:0!impo
 body.mr .tp.late em{font-size:22px;margin:3px 0 2px}
 /* player characters */
 .av{display:inline-grid;width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;box-shadow:0 0 0 1.5px #8f6a2a;background:#2a1513}
+.av{container-type:size}
+.avi{display:grid;place-items:center;width:100%;height:100%;font:800 normal 52cqh/1 Figtree,sans-serif;color:#fff;text-shadow:0 1px 2px #0006}
+.avhint{margin:0;color:#fff6ecbb;font:500 15px/1.35 Figtree,sans-serif}
+.avup{width:min(460px,94vw)}
+.avupl{cursor:pointer;display:inline-grid;place-items:center}
 .av svg,.av img{width:100%;height:100%;display:block;object-fit:cover;-webkit-user-drag:none;user-select:none}
 .av.avs{width:24px;height:24px;margin-right:7px;vertical-align:-7px}
 #plList .av.avs{width:42px;height:42px;margin-right:10px;vertical-align:middle;box-shadow:0 0 0 2px #8f6a2a}
 #plList .plnm{padding:3px 0 3px 3px}
+/* status badges sit on the bottom edge of the character picture, so each player takes one row */
+#plList li{grid-template-rows:auto;position:relative}
+#plList li i{grid-row:1}
+#plList small{position:absolute;left:28px;width:46px;bottom:1px;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+#plList small em{font-size:9px!important;padding:2px 5px!important;box-shadow:0 1px 3px #0009}
+#plList small em.of{margin-left:0}
 .av.avc{width:26px;height:26px;margin-right:6px;vertical-align:-8px}
 .av.avg{width:28px;height:28px;margin-right:8px;vertical-align:-7px}
 .av.avm{width:40px;height:40px}
@@ -1864,41 +1875,21 @@ body.mr .av.avm{width:30px;height:30px}
 
 <script>
 /* AVATARS-START (edit in avatars.js) */
-/* ---------- player characters: 20 comic trader portraits (WebP pictures; the website build turns them into cached files) ---------- */
+/* ---------- player pictures: everyone can upload their own; without one you get a coloured initial ---------- */
 const ST_AVATARS=(()=>{
- const L=[
- ['lou','Lucky Lou','a/av-lou.dbd69322.webp'],
- ['prof','The Professor','a/av-prof.467ea413.webp'],
- ['fortune','Madame Fortune','a/av-fortune.a27ec1ea.webp'],
- ['whale','The Whale','a/av-whale.1a45bc1e.webp'],
- ['frank','Floor Frank','a/av-frank.126d5969.webp'],
- ['shark','The Shark','a/av-shark.84fcc651.webp'],
- ['larry','Loud Larry','a/av-larry.9a5240c9.webp'],
- ['slick','Slick Rick','a/av-slick.2c420a07.webp'],
- ['granny','Granny Goldbars','a/av-granny.cfcbaf58.webp'],
- ['crude','Cowboy Crude','a/av-crude.606fde38.webp'],
- ['bear','The Bear','a/av-bear.b07ebba3.webp'],
- ['bull','The Bull','a/av-bull.16e90ed0.webp'],
- ['baron','Baron von Bonds','a/av-baron.a06b26ad.webp'],
- ['tom','Ticker-Tape Tom','a/av-tom.c73d3223.webp'],
- ['panic','Panic Pete','a/av-panic.dda6e4a1.webp'],
- ['margin','Lady Margin','a/av-margin.7d787037.webp'],
- ['don','The Don','a/av-don.86945858.webp'],
- ['tycoon','The Tycoon','a/av-tycoon.c8f21c12.webp'],
- ['robo','Robo Trader','a/av-robo.9c804173.webp'],
- ['gus','Gold Rush Gus','a/av-gus.31254152.webp']
- ].map(([id,name,b])=>({id,name,src:b.length<90?b:'data:image/webp;base64,'+b}));
- const byId=Object.fromEntries(L.map(a=>[a.id,a]));
- // players who picked one of the earlier drawn characters keep the closest new one
- const OLD={boss:'don',wendy:'margin',floor:'frank',pete:'panic',madame:'fortune',kid:'tom',sal:'shark',luck:'lou'};
+ const pics={}; // player id -> {v: version, d: picture} (filled by the website as pictures arrive)
+ const COL=['#c0392b','#2e86c1','#1e8449','#8e44ad','#b9770e','#117a65','#a93226','#2471a3','#6c3483','#935116'];
  const hash=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return h};
- const get=id=>byId[id]||byId[OLD[id]]||null;
- // someone who hasn't picked yet gets a steady default from their id
- const fallback=key=>L[hash(key)%L.length].id;
- const svg=(id,key)=>{const a=get(id)||get(fallback(key));return `<img src="${a.src}" alt="" draggable="false" decoding="async" onerror="ST_AVATARS.retry(this)">`};
- // a picture that fails to load (patchy signal, site mid-update) tries again a few times
- const retry=el=>{const n=+(el.dataset.r||0);if(n>=4||el.src.startsWith('data:'))return;el.dataset.r=n+1;setTimeout(()=>{el.src=el.src.split('?')[0]+'?r='+Date.now()},800*(n+1))};
- return {list:L,get,svg,fallback,retry};
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ const set=(key,v,d)=>{if(d)pics[key]={v,d};else delete pics[key]};
+ const has=key=>!!pics[key];
+ // av = the picture version saved on the player (empty = no picture); key = player id
+ const svg=(av,key,name)=>{const p=pics[key];
+  if(av&&(!p||p.v!==av)&&window.STNeedPic)window.STNeedPic(key,av);
+  if(av&&p)return `<img src="${p.d}" alt="" draggable="false" decoding="async">`;
+  const ch=(String(name||'').trim()[0]||'?').toUpperCase();
+  return `<span class="avi" style="background:${COL[hash(key||name)%COL.length]}">${esc(ch)}</span>`};
+ return {set,has,svg};
 })();
 window.ST_AVATARS=ST_AVATARS; // the website's lobby and account button use these too
 /* AVATARS-END */
@@ -1919,30 +1910,38 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 
 /* ---------- game rules (pure) ---------- */
 const freshMarket=cash=>({v:V,ver:0,startCash:cash||START_CASH,gameId:'g'+Date.now().toString(36),startedAt:Date.now(),prices:Object.fromEntries(IDS.map(i=>[i,PAR])),seq:0,actions:[],log:[],turn:0,ended:false});
-const myAv=()=>{let a='';try{a=localStorage.getItem('st-avatar')||''}catch(e){}const g=ST_AVATARS.get(a);return g?g.id:''};
-const avOf=(id,p)=>{const g=p&&p.av&&ST_AVATARS.get(p.av);return g?g.id:ST_AVATARS.fallback(id)};
-const avHtml=(id,p,cls)=>`<span class="av ${cls||''}" title="${esc(((ST_AVATARS.get(avOf(id,p))||{}).name)||'')}">${ST_AVATARS.svg(avOf(id,p),id)}</span>`;
-/* choose your character: a grid of all of them; tap one to see its quirk, then Save */
-function pickAvatar(opts){opts=opts||{};return new Promise(res=>{const cur=myAv()||ST_AVATARS.fallback(uid||'x');let sel=cur;
- const el=document.createElement('div');el.className='avpick';el.setAttribute('role','dialog');el.setAttribute('aria-label','Choose your character');
- const tiles=ST_AVATARS.list.map(a=>`<button type="button" class="avt${a.id===sel?' on':''}" data-av="${a.id}" aria-label="${esc(a.name)}"><span class="av">${ST_AVATARS.svg(a.id)}</span><b>${esc(a.name)}</b></button>`).join('');
- el.innerHTML=`<div class="avpc"><h2>${esc(opts.title||'Choose your character')}</h2>
-  <div class="avsel"><span class="av avbig" id="avBig"></span><div><b id="avNm"></b></div></div>
-  <div class="avg">${tiles}</div>
-  <div class="avbtns"><button class="btn" id="avOk" type="button">${esc(opts.ok||'Save')}</button><button class="avx" id="avNo" type="button">${esc(opts.cancel||'Cancel')}</button></div></div>`;
+const myAv=()=>{try{return localStorage.getItem('st-avatar')||''}catch(e){return ''}};
+const avOf=(id,p)=>(p&&p.av)||'';
+const avHtml=(id,p,cls)=>{const nm=(p&&p.name)||(players[id]&&players[id].name)||'';return `<span class="av ${cls||''}">${ST_AVATARS.svg(avOf(id,p),id,nm)}</span>`};
+window.STPicsChanged=()=>{try{render()}catch(e){}};
+/* your picture: upload a photo (cropped to a square and shrunk small), or remove it */
+const shrinkPic=file=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const s=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=128;
+  c.getContext('2d').drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,128,128);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bad image'))};im.src=u});
+function pickAvatar(opts){opts=opts||{};return new Promise(res=>{
+ if(!window.STSavePic){toast('Pictures need the website version');return res(null)}
+ const me=uid||'',nm=(players[uid]&&players[uid].name)||'';let pic=null,changed=false;
+ const el=document.createElement('div');el.className='avpick';el.setAttribute('role','dialog');el.setAttribute('aria-label','Your picture');
+ el.innerHTML=`<div class="avpc avup"><h2>${esc(opts.title||'Your picture')}</h2>
+  <div class="avsel"><span class="av avbig" id="avBig"></span></div>
+  <p class="avhint">Pick a photo from your device. It’s cropped to a square and everyone in your games sees it.</p>
+  <div class="avbtns"><label class="btn avupl">Upload a photo<input type="file" accept="image/*" id="avFile" hidden></label>
+   <button class="avx" id="avDel" type="button">Remove picture</button></div>
+  <div class="avbtns"><button class="btn" id="avOk" type="button">Save</button><button class="avx" id="avNo" type="button">Cancel</button></div></div>`;
  document.body.appendChild(el);
- const show=()=>{const a=ST_AVATARS.get(sel);$('#avBig').innerHTML=ST_AVATARS.svg(sel);$('#avNm').textContent=a.name;
-  el.querySelectorAll('.avt').forEach(b=>b.classList.toggle('on',b.dataset.av===sel))};show();
+ const show=()=>{$('#avBig').innerHTML=pic!==null?(pic?`<img src="${pic}" alt="">`:ST_AVATARS.svg('',me,nm)):ST_AVATARS.svg(myAv(),me,nm);
+  $('#avDel').hidden=!(pic!==null?pic:myAv());$('#avOk').disabled=!changed};show();
  const done=v=>{removeEventListener('keydown',key,true);el.remove();res(v)};
  const key=e=>{if(e.key==='Escape'){e.preventDefault();done(null)}};addEventListener('keydown',key,true);
- el.querySelector('.avg').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;sel=b.dataset.av;show();try{tick()}catch(x){}};
+ $('#avFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{pic=await shrinkPic(f);changed=true;show()}catch(x){toast('That file isn’t a picture I can read')}};
+ $('#avDel').onclick=()=>{pic='';changed=true;show()};
  $('#avNo').onclick=()=>done(null);el.onclick=e=>{if(e.target===el)done(null)};
- $('#avOk').onclick=()=>{try{localStorage.setItem('st-avatar',sel)}catch(e){}
-  try{window.STAvatarSaved&&STAvatarSaved(sel)}catch(e){}
-  if(mode==='online'&&market&&players[uid]&&players[uid].gameId===market.gameId&&players[uid].av!==sel)updatePlayer(uid,c=>({...c,av:sel}));
-  render();done(sel)}})}
-window.STPickAvatar=pickAvatar;window.STAvSvg=(id,key)=>ST_AVATARS.svg(id,key);
-const freshPlayer=(gameId,name,applied,cash)=>({gameId,name,av:myAv()||ST_AVATARS.fallback(uid||name),pending:false,cash:cash||START_CASH,shares:Object.fromEntries(IDS.map(i=>[i,0])),applied:applied||0,joinedAt:Date.now(),trades:[]});
+ $('#avOk').onclick=async()=>{$('#avOk').disabled=true;let v='';try{v=await STSavePic(pic||'')}catch(x){toast('Couldn’t save your picture');$('#avOk').disabled=false;return}
+  if(mode==='online'&&market&&players[uid]&&players[uid].gameId===market.gameId&&(players[uid].av||'')!==v)updatePlayer(uid,c=>({...c,av:v}));
+  render();done(v)}})}
+window.STPickAvatar=pickAvatar;
+const freshPlayer=(gameId,name,applied,cash)=>({gameId,name,av:myAv(),pending:false,cash:cash||START_CASH,shares:Object.fromEntries(IDS.map(i=>[i,0])),applied:applied||0,joinedAt:Date.now(),trades:[]});
 
 /* long games: drop split/crash/dividend records every player has already applied, so the game data stays small */
 function trimActions(m){const acts=m.actions||[];if(acts.length<40)return m;
@@ -2548,7 +2547,7 @@ function meCard(me,order){
   let nm='';try{nm=localStorage.getItem('ticker-night-name')||''}catch(e){}nm=nm||(players[uid]&&players[uid].name)||defaultName;
   return`<h2>Join the game</h2><label for="jn">Your name</label><div class="row"><input id="jn" type="text" maxlength="20" value="${esc(nm)}" placeholder="e.g. Grandpa" style="flex:2 1 180px"><button class="btn" id="joinBtn">Join</button></div>`;
  }
- return`<h2><button class="avMe" id="avMe" type="button" aria-label="Choose your character">${avHtml(uid,me,'avm')}</button><button class="nmEdit" id="nmEdit" aria-label="Change your name">${esc(me.name)}<i aria-hidden="true">✎</i></button></h2>${moneyHtml(me)}`;
+ return`<h2><button class="avMe" id="avMe" type="button" aria-label="Change your picture">${avHtml(uid,me,'avm')}</button><button class="nmEdit" id="nmEdit" aria-label="Change your name">${esc(me.name)}<i aria-hidden="true">✎</i></button></h2>${moneyHtml(me)}`;
 }
 /* shrink a cash / net worth figure until it fits its box */
 function fitMoney(el){if(!el)return;el.style.removeProperty('font-size');const box=el.parentElement;if(!box||!box.clientWidth)return;
@@ -2712,7 +2711,7 @@ function onChange(){
   if(market.seq-raw.applied>=40)updatePlayer(uid,c=>c)}}
  try{catchUpAway()}catch(e){}
  // a character picked outside this game (or on another device) shows up on my seat
- {const raw=players[uid],av=myAv();if(mode==='online'&&market&&raw&&raw.gameId===market.gameId&&av&&raw.av!==av&&avSyncFor!==market.gameId+av){avSyncFor=market.gameId+av;updatePlayer(uid,c=>({...c,av}))}}
+ {const raw=players[uid],av=myAv();if(mode==='online'&&market&&raw&&raw.gameId===market.gameId&&(raw.av||'')!==av&&avSyncFor!==market.gameId+av){avSyncFor=market.gameId+av;updatePlayer(uid,c=>({...c,av}))}}
 }
 let avSyncFor='';
 /* website: someone who's away can't save their own dividends and splits, which stops the game from clearing old records.
@@ -2965,7 +2964,7 @@ const REACTS=['😂','🔥','😱','💸','🚀','👏'],SAYS=['Sell! Sell!','To
 let chat={},chatSeen=new Set(),chatReady=false,chatOpen=false,chatPollT=null;
 function chatList(){if(!market)return[];return Object.values(chat).filter(c=>c&&c.g===market.gameId).sort((a,b)=>a.at-b.at).slice(-60)}
 function drawChat(){const l=$('#chatL');if(!l)return;const L=chatList();
- l.innerHTML=L.length?L.map(c=>`<li class="${c.u===uid?'me':''}${c.r?' re':''}"><b>${avHtml(c.u,{av:c.a||(players[c.u]||{}).av},'avc')}${esc(c.u===uid?'You':c.n)}</b>${c.r?`<span class="em">${esc(c.r)}</span>`:`<span>${esc(c.t)}</span>`}</li>`).join(''):'<li class="none">No messages yet. Say hi!</li>';
+ l.innerHTML=L.length?L.map(c=>`<li class="${c.u===uid?'me':''}${c.r?' re':''}"><b>${avHtml(c.u,{av:c.a||(players[c.u]||{}).av,name:c.n},'avc')}${esc(c.u===uid?'You':c.n)}</b>${c.r?`<span class="em">${esc(c.r)}</span>`:`<span>${esc(c.t)}</span>`}</li>`).join(''):'<li class="none">No messages yet. Say hi!</li>';
  l.scrollTop=l.scrollHeight}
 function chatIncoming(c){if(c.u===uid||chatSeen.has(c.id))return;chatSeen.add(c.id);if(!chatReady||!market||c.g!==market.gameId||Date.now()-c.at>60000)return;
  if(c.r)emojiBurst(c.r,c.n);else{const b=$('#cbub');const d=document.createElement('div');d.innerHTML=`<b>${esc(c.n)}</b> ${esc(c.t)}`;b.appendChild(d);setTimeout(()=>d.classList.add('out'),3600);setTimeout(()=>d.remove(),4100);while(b.children.length>3)b.firstChild.remove()}
@@ -3028,7 +3027,7 @@ function renameMe(){const id=activeId(),me=getPl(id);if(!me)return;const d=$('#n
  const isFs=isFsNow;
  const draw=()=>{const fsb=$('#fsBtn'),canFs=!!fsb&&!fsb.hidden&&!document.documentElement.classList.contains('pwa');
   menu.innerHTML=`<b>Settings</b>
-  ${market&&players[uid]&&players[uid].gameId===market.gameId?'<button data-a="av" role="menuitem"><span>Your character</span><em class="avmi">'+avHtml(uid,players[uid],'avs')+'</em></button>':''}
+  ${market&&players[uid]&&players[uid].gameId===market.gameId?'<button data-a="av" role="menuitem"><span>Your picture</span><em class="avmi">'+avHtml(uid,players[uid],'avs')+'</em></button>':''}
   <button data-a="snd" role="menuitemcheckbox" aria-checked="${soundOn}"><span>Sound</span><i class="tg ${soundOn?'on':''}"></i></button>
   ${canFs?`<button data-a="fs" role="menuitem"><span>${isFs()?'Exit full screen':'Full screen'}</span><em>⛶</em></button>`:''}
   ${window.ST_CODE&&window.STInvite&&market&&!market.ended?'<button data-a="invite" role="menuitem"><span>Invite players</span><em>＋</em></button>':''}

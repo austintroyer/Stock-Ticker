@@ -1,7 +1,7 @@
 // Lets phones offer "Install app", keeps the game's sound and image files after the first visit so the game
 // opens quickly, and shows a friendly "You're offline" page when there's no internet.
 // The game page and scripts always come from the network, so updates show up right away.
-const CACHE='st-assets-76814c92';
+const CACHE='st-assets-8a09d5b1';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.add('offline.html')).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
