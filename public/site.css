@@ -269,5 +269,5 @@ html.pwa #fsBtn{display:none!important}
 .stlav{padding:0;border:0;cursor:pointer;overflow:hidden}
 .stlav .av.avacc{width:100%;height:100%;box-shadow:none}
 .stlav:hover{box-shadow:0 0 0 2px #2a1513,0 0 0 4px #ffd54a!important}
-.stlo .av.avon{width:22px;height:22px;margin-right:2px}
-@media (min-width:1000px) and (min-height:600px){.stlhome .stlav{width:56px;height:56px;background:#2a1513}.stlhome .stlo .av.avon{width:30px;height:30px}}
+.stlo .av.avon{width:32px;height:32px;margin-right:4px}
+@media (min-width:1000px) and (min-height:600px){.stlhome .stlav{width:56px;height:56px;background:#2a1513}.stlhome .stlo .av.avon{width:40px;height:40px}}
