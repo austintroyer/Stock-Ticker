@@ -1739,7 +1739,7 @@ body.pc3 #qtbar .qtc.pc .qtr button{font-size:11px!important;padding-left:0!impo
 body.mr .tp.late em{font-size:22px;margin:3px 0 2px}
 /* player characters */
 .av{display:inline-grid;width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;box-shadow:0 0 0 1.5px #8f6a2a;background:#2a1513}
-.av svg{width:100%;height:100%;display:block}
+.av svg,.av img{width:100%;height:100%;display:block;object-fit:cover;-webkit-user-drag:none;user-select:none}
 .av.avs{width:24px;height:24px;margin-right:7px;vertical-align:-7px}
 .av.avc{width:18px;height:18px;margin-right:5px;vertical-align:-4px}
 .av.avg{width:28px;height:28px;margin-right:8px;vertical-align:-7px}
@@ -1862,151 +1862,40 @@ body.mr .av.avm{width:30px;height:30px}
 
 <script>
 /* AVATARS-START (edit in avatars.js) */
-/* ---------- player characters: original cartoon trader caricatures, drawn as small SVGs ---------- */
+/* ---------- player characters: 20 comic trader portraits (WebP pictures; the website build turns them into cached files) ---------- */
 const ST_AVATARS=(()=>{
- const K='#24120a',W=2.2,O=`stroke="${K}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"`,o1=`stroke="${K}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"`;
- // skin: light, mid, shadow
- const SK={a:['#ffe3c4','#f5c39b','#d99a6e'],b:['#f6cba0','#e6a978','#c27e50'],c:['#e2aa78','#c98b57','#a06536'],d:['#c18656','#a0683c','#7a4a26'],e:['#94603a','#7a4a2a','#55301a']};
- /* ---- shared pieces ---- */
- const defs=(id,bg1,bg2,s)=>`<defs>
-  <radialGradient id="${id}bg" cx="50%" cy="38%" r="72%"><stop offset="0" stop-color="${bg1}"/><stop offset="1" stop-color="${bg2}"/></radialGradient>
-  <linearGradient id="${id}rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".4" stop-color="#e8b230"/><stop offset=".68" stop-color="#9c6614"/><stop offset="1" stop-color="#ffe08a"/></linearGradient>
-  <radialGradient id="${id}sk" cx="40%" cy="34%" r="75%"><stop offset="0" stop-color="${s[0]}"/><stop offset=".62" stop-color="${s[1]}"/><stop offset="1" stop-color="${s[2]}"/></radialGradient>
-  <radialGradient id="${id}nz" cx="38%" cy="30%" r="70%"><stop offset="0" stop-color="${s[0]}"/><stop offset="1" stop-color="${s[2]}"/></radialGradient>
-  <linearGradient id="${id}sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
-  <clipPath id="${id}cl"><circle cx="50" cy="50" r="46"/></clipPath>
-  <pattern id="${id}ps" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(10)"><path d="M1 0V4.5" stroke="#fff" stroke-opacity=".25" stroke-width=".7"/></pattern></defs>
-  <circle cx="50" cy="50" r="47" fill="url(#${id}bg)"/>`;
- const chart=`<g opacity=".5">${[[9,58,16,1],[15,62,10,0],[21,54,18,1],[79,40,16,1],[85,34,20,1],[91,46,12,0]].map(([x,y,h,g])=>`<path d="M${x} ${y-4}V${y+h+4}" stroke="${g?'#3fe07a':'#ff4d4d'}" stroke-width="1"/><rect x="${x-2.2}" y="${y}" width="4.4" height="${h}" rx=".6" fill="${g?'#3fe07a':'#ff4d4d'}"/>`).join('')}
-  <path d="M62 64 L71 54 L77 58 L91 38" fill="none" stroke="#3fe07a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M85 37 L92 37 L91 44" fill="none" stroke="#3fe07a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
- const rim=id=>`<circle cx="50" cy="50" r="47" fill="none" stroke="url(#${id}rim)" stroke-width="5"/><circle cx="50" cy="50" r="44.4" fill="none" stroke="${K}" stroke-opacity=".6" stroke-width=".9"/><path d="M18 22 A40 40 0 0 1 40 6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>`;
- // small body at the bottom: suit with lapels and a tie
- const body=(id,c,o={})=>`<path d="M14 100 Q16 86 32 83 L42 81 L50 92 L58 81 L68 83 Q84 86 86 100Z" fill="${c}" ${O}/>${o.stripes?`<path d="M14 100 Q16 86 32 83 L42 81 L50 92 L58 81 L68 83 Q84 86 86 100Z" fill="url(#${id}ps)"/>`:''}<path d="M14 100 Q16 86 32 83 L42 81 L50 92 L58 81 L68 83 Q84 86 86 100Z" fill="url(#${id}sh)"/>
-  <path d="M42 81 L50 93 L58 81 L56 78 L44 78Z" fill="${o.shirt||'#fbf7ee'}" ${O}/>
-  ${o.bow?`<path d="M50 84 L41 79.5 L41 88.5Z M50 84 L59 79.5 L59 88.5Z" fill="${o.bow}" ${O}/><circle cx="50" cy="84" r="2.2" fill="${o.bow}" ${O}/>`:o.tie?`<path d="M47.5 81 L52.5 81 L54 85 L51 100 L49 100 L46 85Z" fill="${o.tie}" ${O}/>`:''}
-  <path d="M42 81 L50 98 L43 88 L35 84Z" fill="${o.lap||c}" ${O}/><path d="M58 81 L50 98 L57 88 L65 84Z" fill="${o.lap||c}" ${O}/>`;
- const plain=(c,neck=1)=>`<path d="M14 100 Q16 86 32 83 Q50 92 68 83 Q84 86 86 100Z" fill="${c}" ${O}/>`;
- // head shapes (big!) — each returns [outline path]
- const H={
-  egg:'M22 50 Q22 16 50 16 Q78 16 78 50 Q78 84 50 86 Q22 84 22 50Z',
-  jaw:'M22 44 Q22 14 50 14 Q78 14 78 44 L80 66 Q78 86 50 88 Q22 86 20 66Z',
-  pear:'M30 40 Q30 16 50 16 Q70 16 70 40 Q86 60 76 78 Q66 90 50 90 Q34 90 24 78 Q14 60 30 40Z',
-  round:'M20 52 Q20 20 50 20 Q80 20 80 52 Q80 86 50 86 Q20 86 20 52Z',
-  long:'M28 42 Q28 10 50 10 Q72 10 72 42 Q72 80 50 90 Q28 80 28 42Z',
-  chin:'M24 44 Q24 14 50 14 Q76 14 76 44 Q76 64 68 74 Q62 92 50 92 Q38 92 32 74 Q24 64 24 44Z'};
- const head=(id,shape,earY=50,earR=7)=>{const p=H[shape];return `<ellipse cx="19" cy="${earY}" rx="${earR*.75}" ry="${earR}" fill="url(#${id}sk)" ${O}/><ellipse cx="81" cy="${earY}" rx="${earR*.75}" ry="${earR}" fill="url(#${id}sk)" ${O}/>
-  <path d="M18 ${earY-3} q2 3 0 6 M82 ${earY-3} q-2 3 0 6" fill="none" ${o1}/>
-  <path d="${p}" fill="url(#${id}sk)" ${O}/>`};
- const eyes={
-  big:(i='#3a2a1a',y=46,sp=13,r=8)=>[50-sp,50+sp].map(x=>`<ellipse cx="${x}" cy="${y}" rx="${r*.82}" ry="${r}" fill="#fff" ${O}/><circle cx="${x+1}" cy="${y+1.5}" r="${r*.48}" fill="${i}"/><circle cx="${x+1}" cy="${y+1.5}" r="${r*.25}" fill="${K}"/><circle cx="${x+2.6}" cy="${y-.4}" r="${r*.15}" fill="#fff"/>`).join(''),
-  sly:(i='#3a2a1a',y=46,sp=12,sk)=>[50-sp,50+sp].map(x=>`<path d="M${x-7} ${y} Q${x} ${y-6} ${x+7} ${y} Q${x} ${y+5} ${x-7} ${y}Z" fill="#fff" ${O}/><circle cx="${x+2}" cy="${y+.6}" r="2.8" fill="${i}"/><circle cx="${x+2}" cy="${y+.6}" r="1.4" fill="${K}"/><path d="M${x-7.6} ${y+.4} Q${x} ${y-7.5} ${x+7.6} ${y+.4} L${x+7.6} ${y-1.4} Q${x} ${y-3.2} ${x-7.6} ${y-1.4}Z" fill="${sk}" ${O}/>`).join(''),
-  wink:(i,y=46,sp=13)=>`<ellipse cx="${50-sp}" cy="${y}" rx="6.5" ry="8" fill="#fff" ${O}/><circle cx="${51-sp}" cy="${y+1.5}" r="3.8" fill="${i||'#3a2a1a'}"/><circle cx="${51-sp}" cy="${y+1.5}" r="2" fill="${K}"/><circle cx="${52.6-sp}" cy="${y-.4}" r="1.2" fill="#fff"/><path d="M${43+sp-7} ${y+1} Q${50+sp} ${y+6} ${57+sp} ${y-1}" fill="none" stroke="${K}" stroke-width="2.6" stroke-linecap="round"/>`,
-  happy:(y=46,sp=12)=>`<path d="M${43-sp} ${y+1} Q${50-sp} ${y-6} ${57-sp} ${y+1} M${43+sp} ${y+1} Q${50+sp} ${y-6} ${57+sp} ${y+1}" fill="none" stroke="${K}" stroke-width="2.8" stroke-linecap="round"/>`};
- const brow=(t,c=K,y=36,sp=13)=>({angry:`<path d="M${50-sp-9} ${y-2} L${50-sp+7} ${y+3} M${50+sp+9} ${y-2} L${50+sp-7} ${y+3}" stroke="${c}" stroke-width="4.4" stroke-linecap="round"/>`,
-  arch:`<path d="M${50-sp-8} ${y+1} Q${50-sp} ${y-6} ${50-sp+8} ${y} M${50+sp-8} ${y} Q${50+sp} ${y-6} ${50+sp+8} ${y+1}" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`,
-  up:`<path d="M${50-sp-8} ${y-1} Q${50-sp} ${y-8} ${50-sp+8} ${y-3} M${50+sp-8} ${y-3} Q${50+sp} ${y-8} ${50+sp+8} ${y-1}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
-  bushy:`<path d="M${50-sp-10} ${y+2} Q${50-sp} ${y-8} ${50-sp+9} ${y+1} Q${50-sp} ${y-2} ${50-sp-10} ${y+2}Z M${50+sp+10} ${y+2} Q${50+sp} ${y-8} ${50+sp-9} ${y+1} Q${50+sp} ${y-2} ${50+sp+10} ${y+2}Z" fill="${c}" ${o1}/>`,
-  thin:`<path d="M${50-sp-7} ${y} Q${50-sp} ${y-4.5} ${50-sp+7} ${y-1} M${50+sp-7} ${y-1} Q${50+sp} ${y-4.5} ${50+sp+7} ${y}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`})[t];
- const nose={
-  bulb:(id,y=58,s=1)=>`<ellipse cx="50" cy="${y}" rx="${9*s}" ry="${7.6*s}" fill="url(#${id}nz)" ${O}/><ellipse cx="${47-s}" cy="${y-3*s}" rx="${2.6*s}" ry="${1.8*s}" fill="#fff" opacity=".6"/>`,
-  hook:(id,y=56)=>`<path d="M48 ${y-14} Q60 ${y-6} 62 ${y+3} Q60 ${y+8} 53 ${y+6} Q50 ${y+9} 46 ${y+5}" fill="url(#${id}nz)" ${O}/>`,
-  long:(id,y=56)=>`<path d="M49 ${y-12} L64 ${y+6} Q62 ${y+10} 54 ${y+7} Q50 ${y+9} 46 ${y+6}Z" fill="url(#${id}nz)" ${O}/>`,
-  button:(id,y=58)=>`<path d="M47 ${y-2} Q50 ${y-6} 53 ${y-2} Q55 ${y+3} 50 ${y+3} Q45 ${y+3} 47 ${y-2}Z" fill="url(#${id}nz)" ${o1}/>`,
-  pig:(id,y=58)=>`<ellipse cx="50" cy="${y}" rx="8" ry="6" fill="url(#${id}nz)" ${O}/><ellipse cx="47" cy="${y+1}" rx="1.4" ry="2" fill="${K}"/><ellipse cx="53" cy="${y+1}" rx="1.4" ry="2" fill="${K}"/>`};
- const mouth={
-  grin:(y=72,w=17,gold)=>`<path d="M${50-w} ${y-3} Q50 ${y+14} ${50+w} ${y-3} Q50 ${y+2} ${50-w} ${y-3}Z" fill="#7a1a1a" ${O}/><path d="M${50-w+2} ${y-2} Q50 ${y+3} ${50+w-2} ${y-2} L${50+w-4} ${y+2} Q50 ${y+5} ${50-w+4} ${y+2}Z" fill="#fff" ${o1}/>${gold?`<rect x="${52}" y="${y-1.4}" width="4" height="4.2" fill="#ffd54a" ${o1}/>`:''}<path d="M${50-w+5} ${y+6} Q50 ${y+10} ${50+w-5} ${y+6}" fill="#e85a5a" opacity=".7"/>`,
-  smirk:(y=72)=>`<path d="M38 ${y} Q50 ${y+5} 64 ${y-5}" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/><path d="M62 ${y-7} q3 1 3 4" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`,
-  smile:(y=72,w=11)=>`<path d="M${50-w} ${y-2} Q50 ${y+8} ${50+w} ${y-2}" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
-  lips:(y=72)=>`<path d="M41 ${y} Q45.5 ${y-4.5} 50 ${y-1.4} Q54.5 ${y-4.5} 59 ${y} Q50 ${y+9} 41 ${y}Z" fill="#d42a4a" ${O}/><path d="M44 ${y-1.6} Q50 ${y-.4} 56 ${y-1.6}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>`,
-  shout:(y=72)=>`<path d="M40 ${y-5} Q50 ${y-8} 60 ${y-5} Q62 ${y+12} 50 ${y+13} Q38 ${y+12} 40 ${y-5}Z" fill="#7a1a1a" ${O}/><path d="M42 ${y-4} Q50 ${y-6} 58 ${y-4} L57 ${y-1} Q50 ${y-2} 43 ${y-1}Z" fill="#fff" ${o1}/><ellipse cx="50" cy="${y+8}" rx="6" ry="3" fill="#e85a5a"/>`};
- const cheeks=(y=62,sp=20)=>`<ellipse cx="${50-sp}" cy="${y}" rx="5.5" ry="3.4" fill="#ff6a6a" opacity=".32"/><ellipse cx="${50+sp}" cy="${y}" rx="5.5" ry="3.4" fill="#ff6a6a" opacity=".32"/>`;
- const stubble=(id,shape)=>`<path d="${H[shape]}" fill="#3a2a2a" opacity=".12" clip-path="inset(55% 0 0 0)"/>`;
- const hair={
-  slick:(c)=>`<path d="M21 46 Q18 12 50 10 Q82 12 79 46 Q76 26 62 22 Q46 18 34 26 Q24 32 21 46Z" fill="${c}" ${O}/><path d="M34 18 Q50 12 68 20" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.2" stroke-linecap="round"/>`,
-  side:(c)=>`<path d="M20 56 Q18 40 24 32 Q27 46 28 54Z M80 56 Q82 40 76 32 Q73 46 72 54Z" fill="${c}" ${O}/>`,
-  mop:(c)=>`<path d="M18 52 Q10 32 22 22 Q26 8 42 10 Q50 2 60 8 Q76 6 80 22 Q92 34 82 52 Q80 36 70 30 Q66 36 58 30 Q52 36 44 30 Q38 36 30 30 Q22 38 18 52Z" fill="${c}" ${O}/>`,
-  bob:(c)=>`<path d="M16 70 Q8 40 22 22 Q34 8 52 10 Q72 10 80 26 Q92 46 84 70 Q80 58 78 50 Q78 30 62 26 Q48 32 34 26 Q22 32 22 52 Q20 62 16 70Z" fill="${c}" ${O}/>`,
-  longback:(c)=>`<path d="M12 96 Q4 54 18 28 Q32 8 52 9 Q76 10 84 32 Q96 60 88 96Z" fill="${c}" ${O}/>`,
-  bangs:(c)=>`<path d="M22 48 Q20 20 50 16 Q80 20 78 48 Q74 32 64 28 Q58 34 50 28 Q42 34 34 28 Q26 34 22 48Z" fill="${c}" ${O}/>`,
-  bun:(c)=>`<circle cx="50" cy="9" r="9" fill="${c}" ${O}/><path d="M21 48 Q18 16 50 14 Q82 16 79 48 Q76 26 50 24 Q24 26 21 48Z" fill="${c}" ${O}/><path d="M34 22 Q50 18 66 22" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.6"/>`,
-  pony:(c)=>`<path d="M74 26 Q96 30 90 62 Q88 74 82 80 Q86 58 76 44Z" fill="${c}" ${O}/><path d="M21 48 Q18 14 50 13 Q82 14 79 48 Q76 26 56 22 Q36 24 21 48Z" fill="${c}" ${O}/>`,
-  buzz:(c)=>`<path d="M23 40 Q22 16 50 16 Q78 16 77 40 Q72 24 50 23 Q28 24 23 40Z" fill="${c}" ${O}/>`,
-  curls:(c)=>`<path d="M20 46 Q12 30 22 22 Q24 10 36 12 Q42 4 50 8 Q58 4 64 12 Q76 10 78 22 Q88 30 80 46 Q76 30 62 26 Q50 22 38 26 Q24 30 20 46Z" fill="${c}" ${O}/><path d="M28 22 q4 -4 8 0 M44 14 q4 -4 8 0 M62 18 q4 -4 8 0" fill="none" stroke="${K}" stroke-opacity=".5" stroke-width="1.4"/>`};
- const hat={
-  fedora:(c,band='#1b1b1f')=>`<path d="M4 34 Q50 20 96 34 Q98 42 86 40 Q50 30 14 40 Q2 42 4 34Z" fill="${c}" ${O}/><path d="M22 33 Q20 6 36 2 Q50 9 64 2 Q80 6 78 33 Q50 26 22 33Z" fill="${c}" ${O}/><path d="M22 33 Q20 6 36 2 Q50 9 64 2 Q80 6 78 33 Q50 26 22 33Z" fill="url(#hatsh)" opacity="0"/><path d="M22.5 27 Q50 20 77.5 27 L78 33 Q50 26 22 33Z" fill="${band}" ${O}/><path d="M40 4 Q50 12 60 4" fill="none" stroke="${K}" stroke-width="1.6"/><path d="M28 12 Q30 22 28 28" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.4" stroke-linecap="round"/>`,
-  top:(c,band='#9c1c2c')=>`<path d="M27 32 L29 -2 L71 -2 L73 32Z" fill="${c}" ${O}/><path d="M28 24 L72 24 L73 32 L27 32Z" fill="${band}" ${O}/><path d="M12 34 Q50 24 88 34 Q90 40 80 38 Q50 30 20 38 Q10 40 12 34Z" fill="${c}" ${O}/><path d="M36 2 L35 20" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/>`,
-  bowler:(c)=>`<path d="M23 34 Q22 4 50 3 Q78 4 77 34Z" fill="${c}" ${O}/><path d="M14 35 Q50 27 86 35 Q87 41 78 39 Q50 33 22 39 Q13 41 14 35Z" fill="${c}" ${O}/><path d="M23 29 Q50 25 77 29 L77 34 Q50 30 23 34Z" fill="#4a3220" ${O}/><path d="M32 12 Q34 20 32 26" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.6" stroke-linecap="round"/>`,
-  cowboy:(c)=>`<path d="M0 26 Q8 44 28 38 Q50 32 72 38 Q92 44 100 26 Q94 50 72 48 Q50 42 28 48 Q6 50 0 26Z" fill="${c}" ${O}/><path d="M24 39 Q20 4 38 4 Q50 12 62 4 Q80 4 76 39 Q50 34 24 39Z" fill="${c}" ${O}/><path d="M24.5 32 Q50 27 75.5 32 L76 39 Q50 34 24 39Z" fill="#6a4220" ${O}/><circle cx="50" cy="34" r="2.4" fill="#ffd54a" ${o1}/>`,
-  newsboy:(c)=>`<path d="M16 38 Q12 10 50 8 Q90 8 84 36 Q50 28 16 38Z" fill="${c}" ${O}/><path d="M18 38 Q40 30 62 34 Q52 46 26 44Z" fill="${c}" ${O}/><circle cx="50" cy="9" r="3" fill="${c}" ${O}/><path d="M30 12 Q40 24 38 34 M70 12 Q62 24 64 33" fill="none" stroke="${K}" stroke-opacity=".5" stroke-width="1.3"/>`,
-  lady:(c,f='#ff5a7a')=>`<path d="M0 34 Q50 14 100 34 Q100 44 84 40 Q50 30 16 40 Q0 44 0 34Z" fill="${c}" ${O}/><path d="M24 30 Q26 6 50 6 Q74 6 76 30 Q50 25 24 30Z" fill="${c}" ${O}/><path d="M25 24 Q50 19 75 24 L76 30 Q50 25 24 30Z" fill="#d42a4a"/><circle cx="72" cy="22" r="7" fill="${f}" ${O}/><circle cx="72" cy="22" r="2.6" fill="#ffd54a"/><path d="M78 20 Q98 -2 86 -4 Q92 10 78 16" fill="#fffaf0" ${O}/>`,
-  visor:(c)=>`<path d="M18 42 Q50 28 82 42 Q86 52 70 50 Q50 44 30 50 Q14 52 18 42Z" fill="${c}" fill-opacity=".9" ${O}/><path d="M20 40 Q50 30 80 40" fill="none" stroke="${K}" stroke-width="3.6"/>`,
-  phones:(c)=>`<path d="M17 52 Q14 10 50 9 Q86 10 83 52" fill="none" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M17 52 Q14 10 50 9 Q86 10 83 52" fill="none" stroke="${c}" stroke-width="4.6" stroke-linecap="round"/><rect x="9" y="44" width="12" height="18" rx="4" fill="${c}" ${O}/><rect x="79" y="44" width="12" height="18" rx="4" fill="${c}" ${O}/>`};
- const cigar=(x=60,y=72)=>`<path d="M${x} ${y} L${x+22} ${y-6} L${x+24} ${y} L${x+2} ${y+5}Z" fill="#8a4b22" ${O}/><path d="M${x+6} ${y-1.4} L${x+7.6} ${y+3.6}" stroke="#ffd54a" stroke-width="2.2"/><path d="M${x+21.5} ${y-5.6} L${x+23.6} ${y-.2}" stroke="#ff7a1a" stroke-width="3"/><circle cx="${x+23}" cy="${y-3}" r="1.4" fill="#ffd54a"/>
-  <path d="M${x+26} ${y-8} Q${x+22} ${y-16} ${x+28} ${y-22} Q${x+34} ${y-28} ${x+28} ${y-36}" fill="none" stroke="#f0f0f0" stroke-opacity=".7" stroke-width="2.6" stroke-linecap="round"/>`;
- const shades=(y=46)=>`<path d="M24 ${y-6} L47 ${y-6} Q47 ${y+8} 36 ${y+8} Q25 ${y+8} 24 ${y-6}Z M53 ${y-6} L76 ${y-6} Q75 ${y+8} 64 ${y+8} Q53 ${y+8} 53 ${y-6}Z" fill="#0c0c10" ${O}/><path d="M47 ${y-5} L53 ${y-5}" stroke="${K}" stroke-width="2.6"/><path d="M28 ${y-3} L36 ${y-3} M57 ${y-3} L65 ${y-3}" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>`;
- const specs=(round,c=K,y=46,sp=13,r=9)=>round?`<circle cx="${50-sp}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".12" stroke="${c}" stroke-width="2.4"/><circle cx="${50+sp}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".12" stroke="${c}" stroke-width="2.4"/><path d="M${50-sp+r} ${y-1} Q50 ${y-4} ${50+sp-r} ${y-1}" fill="none" stroke="${c}" stroke-width="2.4"/>`
-  :`<rect x="${50-sp-10}" y="${y-7}" width="20" height="14" rx="3" fill="#fff" fill-opacity=".12" stroke="${c}" stroke-width="2.4"/><rect x="${50+sp-10}" y="${y-7}" width="20" height="14" rx="3" fill="#fff" fill-opacity=".12" stroke="${c}" stroke-width="2.4"/><path d="M${50-sp+10} ${y-1} Q50 ${y-3} ${50+sp-10} ${y-1}" fill="none" stroke="${c}" stroke-width="2.4"/>`;
- const monocle=(x=63,y=46)=>`<circle cx="${x}" cy="${y}" r="9.5" fill="#fff" fill-opacity=".18" stroke="#ffd54a" stroke-width="2.8"/><path d="M${x+7} ${y+7} Q${x+14} ${y+24} ${x+8} ${y+44}" fill="none" stroke="#ffd54a" stroke-width="1.2"/>`;
- const stache={
-  handle:(c,y=64)=>`<path d="M50 ${y} Q40 ${y-5} 32 ${y} Q24 ${y+3} 22 ${y-4} Q20 ${y+6} 30 ${y+6} Q42 ${y+5} 50 ${y+3} Q58 ${y+5} 70 ${y+6} Q80 ${y+6} 78 ${y-4} Q76 ${y+3} 68 ${y} Q60 ${y-5} 50 ${y}Z" fill="${c}" ${O}/>`,
-  walrus:(c,y=64)=>`<path d="M32 ${y} Q50 ${y-8} 68 ${y} Q72 ${y+12} 64 ${y+12} Q58 ${y+5} 50 ${y+7} Q42 ${y+5} 36 ${y+12} Q28 ${y+12} 32 ${y}Z" fill="${c}" ${O}/>`,
-  pencil:(c,y=65)=>`<path d="M38 ${y} Q50 ${y-3} 62 ${y}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`};
- const beard=(c)=>`<path d="M22 60 Q24 84 38 92 Q50 100 62 92 Q76 84 78 60 Q72 74 62 76 Q50 72 38 76 Q28 74 22 60Z" fill="${c}" ${O}/>`;
- const pearls=(y=82)=>`<g fill="#fffaf0" ${o1}>${[38,42,46,50,54,58,62].map((x,i)=>`<circle cx="${x}" cy="${y+(3-Math.abs(i-3))*.9}" r="2"/>`).join('')}</g>`;
- const chain=`<path d="M38 82 Q50 98 62 82" fill="none" stroke="#ffd54a" stroke-width="3" stroke-dasharray="2.4 1.4"/><circle cx="50" cy="91" r="4.2" fill="#ffd54a" ${O}/><text x="50" y="93" font-size="5.6" font-weight="900" text-anchor="middle" fill="#8a5a10" font-family="Arial">$</text>`;
- const earrings=(c,y=60)=>`<circle cx="18" cy="${y}" r="3" fill="${c}" ${o1}/><circle cx="82" cy="${y}" r="3" fill="${c}" ${o1}/>`;
- const sweat=`<path d="M80 26 Q76 32 80 34 Q84 32 80 26Z" fill="#9fd3ff" ${o1}/>`;
- const freckles=(y=62)=>`<g fill="#b9622a" opacity=".6"><circle cx="31" cy="${y-1}" r="1.2"/><circle cx="35" cy="${y+2}" r="1.2"/><circle cx="29" cy="${y+3}" r="1.2"/><circle cx="69" cy="${y-1}" r="1.2"/><circle cx="65" cy="${y+2}" r="1.2"/><circle cx="71" cy="${y+3}" r="1.2"/></g>`;
- /* ---- the cast ---- */
- const P=(id,name,bg,s,parts,z=.94)=>({id,name,art:defs(id,bg[0],bg[1],s)+`<g clip-path="url(#${id}cl)">${chart}<g transform="translate(50 ${z<.9?64:60}) scale(${z}) translate(-50 -58)">${parts(id)}</g></g>`+rim(id)});
  const L=[
-  P('boss','The Boss',['#1c3a2c','#06120c'],SK.b,id=>body(id,'#2a2f45',{stripes:1,tie:'#c62828',lap:'#20243a'})+head(id,'jaw',52,7)+hair.side('#4a2a14')+`<path d="M22 66 Q24 84 50 88 Q76 84 78 66 Q70 80 50 82 Q30 80 22 66Z" fill="#2a1a1a" opacity=".18"/>`
-    +brow('angry',K,36,13)+eyes.sly('#6a4020',46,12,SK.b[1])+nose.hook(id,58)+mouth.smirk(74)+cigar(58,74)+hat.fedora('#5c5864')),
-  P('tycoon','Top Hat Tycoon',['#1c2e4a','#060c18'],SK.a,id=>body(id,'#1b1b28',{bow:'#1b1b1f',lap:'#2a2a3a'})+head(id,'pear',50,6)+hair.side('#eeeef4')+cheeks(66,22)
-    +brow('bushy','#f2f2f6',37,13)+eyes.big('#4a6a9a',47,13,7)+nose.bulb(id,59,1.15)+stache.handle('#f6f6fa',67)+monocle(63,47)+hat.top('#17171d'),.84),
-  P('wendy','Wall Street Wendy',['#3a1c3a','#11050e'],SK.b,id=>hair.longback('#3a1e0e')+plain('#8a1f40')+`<path d="M42 81 L50 92 L58 81" fill="#fbf7ee" ${O}/>`+head(id,'egg',52,6)+hair.bangs('#3a1e0e')+cheeks(64,20)
-    +brow('arch',K,35,13)+eyes.big('#2f7a3a',47,13,8)+`<path d="M29 40 l-3 -3 M33 38 l-2 -4 M67 38 l2 -4 M71 40 l3 -3" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>`+nose.button(id,60)+mouth.lips(72)+earrings('#ffd54a',62)+pearls(84)),
-  P('floor','Floor Trader Frank',['#2a3a1c','#0b1205'],SK.c,id=>body(id,'#3a6ab8',{tie:'#ffd54a',lap:'#2c5aa0'})+`<rect x="62" y="86" width="18" height="11" rx="1.4" fill="#fffaf0" ${O}/><text x="71" y="94.6" font-size="7" font-weight="900" text-anchor="middle" fill="#c62828" font-family="Arial">BUY!</text>`+head(id,'chin',50,7)+hair.mop('#3a2414')
-    +brow('up',K,34,13)+eyes.big('#3a2a1a',45,13,8.5)+nose.long(id,56)+mouth.shout(73)+sweat+`<path d="M80 20 L94 8" stroke="#ffd54a" stroke-width="3.4" stroke-linecap="round"/><path d="M94 8 L97 5" stroke="#f28aa5" stroke-width="3.4" stroke-linecap="round"/>`),
-  P('granny','Granny Bonds',['#2e1c3a','#0c0610'],SK.a,id=>plain('#9a62b8')+`<path d="M40 82 Q50 92 60 82" fill="none" stroke="#e6e6ec" stroke-width="3.6"/>`+head(id,'round',54,6)+hair.bun('#e2e2ea')+cheeks(66,21)
-    +`<path d="M30 62 q4 2 8 0 M62 62 q4 2 8 0" fill="none" stroke="${SK.a[2]}" stroke-width="1.4"/>`+brow('thin','#a8a8b4',37,13)+eyes.big('#4a6a9a',48,13,6)+specs(true,'#a86a2a',48,13,9.5)+nose.button(id,60)+mouth.smile(71,10)+pearls(84)
-    +`<path d="M74 100 L92 76 M84 100 L80 74" stroke="#d9c39a" stroke-width="2.6" stroke-linecap="round"/><circle cx="84" cy="90" r="7" fill="#e8574a" ${O}/>`),
-  P('whale','The Whale',['#0d2a3a','#020d16'],SK.d,id=>body(id,'#141418',{shirt:'#2a2a2a',lap:'#0c0c0e'})+chain+head(id,'round',54,8)+`<path d="M24 66 Q30 86 50 88 Q70 86 76 66 Q72 84 50 86 Q28 84 24 66Z" fill="#000" opacity=".14"/><path d="M34 22 Q50 18 66 22" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`
-    +shades(46)+nose.bulb(id,60,1.1)+mouth.grin(74,15,1)),
-  P('pete','Penny Stock Pete',['#3a2a1c','#120a04'],SK.a,id=>plain('#fbf7ee')+`<path d="M34 84 L38 100 M66 84 L62 100" stroke="#9c1c2c" stroke-width="4.4"/><path d="M45 82 L55 82 L53 88 L47 88Z" fill="#1b1b1f"/>`+head(id,'egg',52,9)+hair.curls('#d4742a')+freckles(64)
-    +brow('up','#b05a1e',36,13)+eyes.wink('#3a7ac9',47,13)+nose.button(id,60)+mouth.grin(73,14)+hat.newsboy('#6e6e5e')),
-  P('madame','Madame Dividend',['#3a1c1c','#120505'],SK.c,id=>plain('#1b1b1f')+`<path d="M8 100 Q16 78 32 82 Q22 88 24 100Z M92 100 Q84 78 68 82 Q78 88 76 100Z" fill="#ff9ac4" ${O}/>`+head(id,'egg',52,6)+hair.bob('#8a2a14')+cheeks(64,20)
-    +brow('arch',K,36,13)+eyes.sly('#5a3a20',47,12,SK.c[1])+`<path d="M30 42 l-4 -2 M70 42 l4 -2" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>`+nose.button(id,60)+mouth.lips(72)+earrings('#7cf0a8',62)+pearls(85)+`<circle cx="62" cy="66" r="1.4" fill="${K}"/>`+hat.lady('#17171d')),
-  P('bert','Bowler Bert',['#1c2a3a','#050b14'],SK.b,id=>body(id,'#4a4a54',{tie:'#2f6a3a',lap:'#3a3a44'})+head(id,'long',50,6)+hair.side('#3a2414')+cheeks(62,17)
-    +brow('thin',K,37,11)+eyes.big('#3a2a1a',46,11,6.5)+nose.long(id,55)+stache.pencil(K,67)+mouth.smile(74,8)+hat.bowler('#17171d')+`<path d="M88 100 L86 70 Q86 62 94 64" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`),
-  P('baron','The Oil Baron',['#3a2a10','#120a02'],SK.c,id=>body(id,'#f2ead8',{lap:'#e0d4b8'})+`<path d="M48 84 L46 100 M52 84 L54 100" stroke="${K}" stroke-width="2"/><circle cx="50" cy="84" r="3.6" fill="#3fbfbf" ${O}/>`+head(id,'jaw',52,7)+cheeks(64,22)
-    +brow('bushy','#5a3a1a',37,13)+eyes.big('#3a2a1a',47,13,7)+nose.bulb(id,59,1.05)+stache.walrus('#8a5228',65)+mouth.grin(76,14,1)+hat.cowboy('#ead8b4')),
-  P('kid','Crypto Kid',['#1c1c3a','#05051a'],SK.b,id=>plain('#3a3a4c')+`<path d="M38 82 Q50 94 62 82" fill="none" stroke="${K}" stroke-width="2.2"/><path d="M45 88 L44 100 M55 88 L56 100" stroke="#fffaf0" stroke-width="1.8"/>`+head(id,'egg',52,6)+hair.buzz('#16161c')
-    +shades(46)+nose.button(id,60)+mouth.smirk(73)+hat.phones('#3fe07a')+`<text x="74" y="86" font-size="14" font-weight="900" fill="#ffd54a" font-family="Arial" stroke="${K}" stroke-width=".8">₿</text>`),
-  P('sal','Slick Sal',['#1c3a3a','#051212'],SK.e,id=>plain('#fbf7ee')+`<path d="M34 84 L38 100 M66 84 L62 100" stroke="#c62828" stroke-width="4.4"/><path d="M47.5 82 L52.5 82 L54 86 L51 100 L49 100 L46 86Z" fill="#ffd54a" ${O}/>`+head(id,'long',50,6)+hair.slick('#111114')
-    +brow('angry',K,36,11)+eyes.sly('#3a2010',46,11,SK.e[1])+nose.long(id,55)+stache.pencil(K,66)+mouth.grin(74,11)+`<path d="M58 72 l4 -2" stroke="#fff" stroke-width="1.6"/><path d="M84 40 l3 -3 M88 46 l4 0 M84 52 l3 3" stroke="#ffd54a" stroke-width="2" stroke-linecap="round"/>`),
-  P('prof','Professor Bull',['#2a1c10','#0c0602'],SK.a,id=>body(id,'#8a6a42',{bow:'#2f6a3a',lap:'#76582f'})+head(id,'egg',50,7)+hair.side('#c8c8d2')+beard('#dcdce4')
-    +brow('bushy','#dcdce4',36,13)+eyes.big('#3a2a1a',46,13,6)+specs(false,K,46,13)+nose.bulb(id,58,.95)+stache.walrus('#dcdce4',64)
-    +`<path d="M62 74 Q72 78 76 80 L77 84" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/><path d="M72 80 L84 80 L83 92 Q78 95 74 92Z" fill="#6b3a1a" ${O}/><path d="M80 76 Q76 68 82 62" fill="none" stroke="#eee" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>`),
-  P('luck','Lady Luck',['#1c3a20','#05120a'],SK.b,id=>hair.longback('#d4482a')+plain('#2f6a3a')+`<path d="M40 82 L50 94 L60 82" fill="#fbf7ee" ${O}/>`+head(id,'egg',52,6)+hair.bangs('#d4482a')+cheeks(64,20)
-    +brow('arch','#a8301a',36,13)+eyes.wink('#2f8a3a',47,13)+nose.button(id,60)+mouth.lips(72)+earrings('#fffaf0',62)+hat.visor('#3fbf6a')
-    +`<rect x="72" y="80" width="14" height="14" rx="2.6" fill="#fffaf0" ${O} transform="rotate(-14 79 87)"/><circle cx="76" cy="84" r="1.4" fill="${K}"/><circle cx="80" cy="88" r="1.4" fill="${K}"/><circle cx="83" cy="91" r="1.4" fill="${K}"/>`),
-  P('uncle','Uncle Moneybags',['#3a3010','#120f02'],SK.a,id=>body(id,'#1b1b28',{bow:'#c62828',lap:'#2a2a3a'})+head(id,'pear',50,7)+beard('#f4f4f8')+cheeks(62,22)
-    +brow('bushy','#f4f4f8',37,13)+eyes.happy(47,13)+nose.bulb(id,58,1.2)+stache.walrus('#f4f4f8',64)+hat.top('#2f6a3a','#17171d')
-    +`<circle cx="84" cy="86" r="10" fill="#ffd54a" ${O}/><text x="84" y="90.4" font-size="12" font-weight="900" text-anchor="middle" fill="#8a5a10" font-family="Arial">$</text>`,.84),
-  P('exec','Ms. Ticker',['#102a3a','#020c14'],SK.d,id=>body(id,'#ece6da',{shirt:'#1b1b1f',lap:'#d8d0c2'})+head(id,'egg',52,6)+hair.pony('#16161c')+cheeks(64,20)
-    +brow('arch',K,36,13)+eyes.big('#3a2414',47,13,7)+specs(false,'#d42a2a',47,13)+nose.button(id,60)+mouth.lips(72)+earrings('#ffd54a',62)
-    +`<rect x="70" y="80" width="18" height="24" rx="3" fill="#16161c" ${O} transform="rotate(12 79 92)"/><path d="M73 96 L77 90 L80 93 L85 85" fill="none" stroke="#3fe07a" stroke-width="2" transform="rotate(12 79 92)"/>`)
- ];
+ ['tycoon','The Tycoon','a/av-tycoon.18359a9c.webp'],
+ ['don','The Don','a/av-don.502887cb.webp'],
+ ['margin','Lady Margin','a/av-margin.cb7ac83b.webp'],
+ ['panic','Panic Pete','a/av-panic.e1e2bf8a.webp'],
+ ['baron','Baron von Bonds','a/av-baron.36bc0217.webp'],
+ ['tom','Ticker-Tape Tom','a/av-tom.295edf6e.webp'],
+ ['bull','The Bull','a/av-bull.ec700768.webp'],
+ ['bear','The Bear','a/av-bear.584785f8.webp'],
+ ['crude','Cowboy Crude','a/av-crude.a5a55f34.webp'],
+ ['granny','Granny Goldbars','a/av-granny.98272617.webp'],
+ ['shark','The Shark','a/av-shark.e82b9fea.webp'],
+ ['frank','Floor Frank','a/av-frank.c7843ce4.webp'],
+ ['whale','The Whale','a/av-whale.8b56aff4.webp'],
+ ['fortune','Madame Fortune','a/av-fortune.81016507.webp'],
+ ['prof','The Professor','a/av-prof.148e1a86.webp'],
+ ['lou','Lucky Lou','a/av-lou.0888d1a3.webp'],
+ ['ceo','The CEO','a/av-ceo.f210b031.webp'],
+ ['sam','Uncle Sam-u-el','a/av-sam.f7f82d29.webp'],
+ ['intern','The Intern','a/av-intern.60d8bf98.webp'],
+ ['gus','Gold Rush Gus','a/av-gus.68971ebc.webp']
+ ].map(([id,name,b])=>({id,name,src:b.length<90?b:'data:image/webp;base64,'+b}));
  const byId=Object.fromEntries(L.map(a=>[a.id,a]));
+ // players who picked one of the earlier drawn characters keep the closest new one
+ const OLD={boss:'don',wendy:'margin',floor:'frank',pete:'panic',madame:'fortune',bert:'intern',kid:'tom',sal:'shark',luck:'lou',uncle:'sam',exec:'ceo'};
  const hash=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return h};
- const get=id=>byId[id]||null;
+ const get=id=>byId[id]||byId[OLD[id]]||null;
  // someone who hasn't picked yet gets a steady default from their id
  const fallback=key=>L[hash(key)%L.length].id;
- const svg=(id,key)=>{const a=get(id)||get(fallback(key));return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${a.art}</svg>`};
+ const svg=(id,key)=>{const a=get(id)||get(fallback(key));return `<img src="${a.src}" alt="" draggable="false" decoding="async">`};
  return {list:L,get,svg,fallback};
 })();
-window.ST_AVATARS=ST_AVATARS;
 /* AVATARS-END */
 
 {
@@ -2025,8 +1914,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 
 /* ---------- game rules (pure) ---------- */
 const freshMarket=cash=>({v:V,ver:0,startCash:cash||START_CASH,gameId:'g'+Date.now().toString(36),startedAt:Date.now(),prices:Object.fromEntries(IDS.map(i=>[i,PAR])),seq:0,actions:[],log:[],turn:0,ended:false});
-const myAv=()=>{let a='';try{a=localStorage.getItem('st-avatar')||''}catch(e){}return ST_AVATARS.get(a)?a:''};
-const avOf=(id,p)=>(p&&p.av&&ST_AVATARS.get(p.av))?p.av:ST_AVATARS.fallback(id);
+const myAv=()=>{let a='';try{a=localStorage.getItem('st-avatar')||''}catch(e){}const g=ST_AVATARS.get(a);return g?g.id:''};
+const avOf=(id,p)=>{const g=p&&p.av&&ST_AVATARS.get(p.av);return g?g.id:ST_AVATARS.fallback(id)};
 const avHtml=(id,p,cls)=>`<span class="av ${cls||''}" title="${esc(((ST_AVATARS.get(avOf(id,p))||{}).name)||'')}">${ST_AVATARS.svg(avOf(id,p),id)}</span>`;
 /* choose your character: a grid of all of them; tap one to see its quirk, then Save */
 function pickAvatar(opts){opts=opts||{};return new Promise(res=>{const cur=myAv()||ST_AVATARS.fallback(uid||'x');let sel=cur;

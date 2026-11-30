@@ -143,7 +143,7 @@ async function loadProfile(u){const R=fire();try{const v=(await R.ref('users/'+u
 function saveProfile(){const R=fire(),n=savedName();if(!R||!authUser||!n)return;R.ref('users/'+authUser.uid).update({name:n,at:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})}
 window.STNameSaved=()=>saveProfile();
 /* your character: saved with your account, shown to everyone online */
-const myAvatar=()=>{const a=LS.get('st-avatar');return a&&window.ST_AVATARS&&ST_AVATARS.get(a)?a:(window.ST_AVATARS?ST_AVATARS.fallback(myId()):'')};
+const myAvatar=()=>{const a=LS.get('st-avatar');return a&&window.ST_AVATARS&&ST_AVATARS.get(a)?ST_AVATARS.get(a).id:(window.ST_AVATARS?ST_AVATARS.fallback(myId()):'')};
 const avSpan=(id,a,cls)=>window.ST_AVATARS?`<span class="av ${cls||''}">${ST_AVATARS.svg(a,id)}</span>`:'';
 window.STAvatarSaved=a=>{const R=fire();if(R&&authUser)R.ref('users/'+authUser.uid).update({avatar:a}).catch(()=>{});presBeat&&presBeat();
  const b=document.getElementById('stlAv');if(b)b.innerHTML=avSpan(myId(),a,'avacc')};
