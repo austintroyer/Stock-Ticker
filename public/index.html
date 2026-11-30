@@ -1737,6 +1737,36 @@ body.pc3 #qtbar .qtc.pc .qtr button{font-size:11px!important;padding-left:0!impo
 /* joining partway through: the money line matches the Choose your Stocks popup */
 .tp.late em{display:block;font:800 30px/1.1 "Big Shoulders Display",system-ui,sans-serif;font-style:normal;letter-spacing:.04em;color:#fff3c4;text-shadow:0 0 4px #fff,0 0 12px #ffbf3d,0 0 26px rgba(255,170,40,.7);margin:6px 0 4px}
 body.mr .tp.late em{font-size:22px;margin:3px 0 2px}
+/* player characters */
+.av{display:inline-grid;width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;box-shadow:0 0 0 1.5px #8f6a2a;background:#2a1513}
+.av svg{width:100%;height:100%;display:block}
+.av.avs{width:24px;height:24px;margin-right:7px;vertical-align:-7px}
+.av.avc{width:18px;height:18px;margin-right:5px;vertical-align:-4px}
+.av.avg{width:28px;height:28px;margin-right:8px;vertical-align:-7px}
+.av.avm{width:40px;height:40px}
+#me h2{display:flex;align-items:center;gap:10px}
+.avMe{background:none;border:0;padding:0;cursor:pointer;border-radius:50%;flex:none;line-height:0}
+.avMe:hover .av,.avMe:focus-visible .av{box-shadow:0 0 0 2px #ffd54a}
+body.mr .av.avm{width:30px;height:30px}
+.setm .avmi{font-style:normal;line-height:0}.setm .avmi .av{margin:0}
+.avpick{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(10,4,5,.78);padding:14px;overflow:auto}
+.avpc{width:min(940px,96vw);max-height:94vh;overflow:auto;display:grid;gap:14px;padding:20px 22px;border-radius:18px;color:#fff6ec;text-align:center;
+ background:radial-gradient(ellipse 120% 70% at 50% 0%,rgba(255,200,120,.07),transparent 60%),linear-gradient(180deg,#2a1513,#190b0a);border:1px solid #8f6a2a;box-shadow:inset 0 0 0 3px #150908,0 20px 50px #000a}
+.avpc h2{margin:0;font:800 28px/1 "Big Shoulders Display",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f3d79a}
+.avsel{display:flex;align-items:center;justify-content:center;gap:16px;text-align:left;min-height:96px}
+.av.avbig{width:92px;height:92px;box-shadow:0 0 0 3px #ffd54a,0 0 22px rgba(255,200,80,.35)}
+.avsel b{display:block;font:800 22px/1.1 Figtree,sans-serif}.avsel p{margin:4px 0 0;color:#fff6ecbb;font:500 16px/1.3 Figtree,sans-serif}
+.avg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+@media (max-width:760px) and (orientation:portrait){.avg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.avt{display:grid;justify-items:center;gap:6px;padding:10px 4px 8px;border-radius:14px;border:2px solid transparent;background:#ffffff0a;color:#fff6ec;cursor:pointer;font:600 12px/1.15 Figtree,sans-serif}
+.avt .av{width:64px;height:64px}
+.avt:hover{background:#ffffff16}
+.avt.on{border-color:#ffd54a;background:#ffd54a1c}
+.avt.on .av{box-shadow:0 0 0 2px #ffd54a}
+.avbtns{display:flex;gap:10px;justify-content:center;align-items:center}
+.avbtns .btn{min-width:180px}
+.avx{background:none;border:0;color:#fff6ecaa;text-decoration:underline;font-size:15px;cursor:pointer;padding:10px}
+@media (orientation:landscape) and (max-height:540px){.avpc{padding:12px 14px;gap:8px}.avsel{min-height:0}.av.avbig{width:60px;height:60px}.avg{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.avt{padding:6px 2px;font-size:10px}.avt .av{width:44px;height:44px}.avpc h2{font-size:22px}}
 </style>
 </head>
 <body>
@@ -1831,6 +1861,133 @@ body.mr .tp.late em{font-size:22px;margin:3px 0 2px}
 <div id="toast" role="status"></div>
 
 <script>
+/* AVATARS-START (edit in avatars.js) */
+/* ---------- player characters: original cartoon trader portraits, drawn as small SVGs ---------- */
+const ST_AVATARS=(()=>{
+ const K='#2a1608',O=`stroke="${K}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"`;
+ const SK={a:['#ffdcb8','#e9b48a'],b:['#f2c49a','#d99b6c'],c:['#d9a273','#b97f52'],d:['#b47a4c','#8f5a33'],e:['#8a5634','#6a3c20']};
+ /* ---- pieces ---- */
+ const back=(id,c1,c2)=>`<defs><radialGradient id="${id}bg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
+  <linearGradient id="${id}rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#e2a92c"/><stop offset=".7" stop-color="#a8701a"/><stop offset="1" stop-color="#f6d36a"/></linearGradient>
+  <clipPath id="${id}cl"><circle cx="50" cy="50" r="46"/></clipPath>
+  <pattern id="${id}ps" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M1 0V5" stroke="#ffffff" stroke-opacity=".22" stroke-width=".7"/></pattern></defs>
+  <circle cx="50" cy="50" r="47" fill="url(#${id}bg)"/>`;
+ const chart=()=>`<g opacity=".55">${[[8,62,14,1],[14,58,10,0],[20,54,16,1],[80,44,14,1],[86,40,18,1],[92,50,12,0]].map(([x,y,h,g])=>`<path d="M${x} ${y-4}V${y+h+4}" stroke="${g?'#3fe07a':'#ff4d4d'}" stroke-width="1"/><rect x="${x-2}" y="${y}" width="4" height="${h}" fill="${g?'#3fe07a':'#ff4d4d'}"/>`).join('')}
+  <path d="M60 70 L70 60 L76 64 L90 46" fill="none" stroke="#3fe07a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 45 L91 45 L90 52" fill="none" stroke="#3fe07a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+ const rim=id=>`<circle cx="50" cy="50" r="47" fill="none" stroke="url(#${id}rim)" stroke-width="4.5"/><circle cx="50" cy="50" r="44.6" fill="none" stroke="${K}" stroke-opacity=".55" stroke-width=".8"/>`;
+ const suit=(id,c,o={})=>{const sh=o.shirt||'#fbf7ee',tie=o.tie;
+  return `<path d="M6 100 Q8 82 26 77 L41 72 L50 84 L59 72 L74 77 Q92 82 94 100Z" fill="${c}" ${O}/>${o.stripes?`<path d="M6 100 Q8 82 26 77 L41 72 L50 84 L59 72 L74 77 Q92 82 94 100Z" fill="url(#${id}ps)"/>`:''}
+  <path d="M41 72 L50 86 L59 72 L57 69 L43 69Z" fill="${sh}" ${O}/>
+  ${tie==='bow'?`<path d="M50 77 L42 73 L42 81Z M50 77 L58 73 L58 81Z" fill="${o.tc||'#c62828'}" ${O}/><circle cx="50" cy="77" r="1.8" fill="${o.tc||'#c62828'}" ${O}/>`
+   :tie?`<path d="M48 74 L52 74 L53.5 78 L50.5 98 L49.5 98 L46.5 78Z" fill="${tie}" ${O}/><path d="M48 74 L52 74 L51.5 77.5 L48.5 77.5Z" fill="${tie}" ${O}/>`:''}
+  <path d="M41 72 L50 92 L44 80 L36 77Z" fill="${o.lap||c}" ${O}/><path d="M59 72 L50 92 L56 80 L64 77Z" fill="${o.lap||c}" ${O}/>
+  ${o.hank?`<path d="M64 84 l5 -1 l1 3 l-5 1z" fill="${o.hank}" ${O}/>`:''}`};
+ const neck=s=>`<path d="M42 58 L42 72 Q50 77 58 72 L58 58Z" fill="${s[1]}" ${O}/>`;
+ const face=(s,w=0)=>`<ellipse cx="${31.5-w}" cy="49" rx="3.6" ry="6" fill="${s[0]}" ${O}/><ellipse cx="${68.5+w}" cy="49" rx="3.6" ry="6" fill="${s[0]}" ${O}/>
+  <path d="M${33-w} 44 Q${33-w} 25 50 25 Q${67+w} 25 ${67+w} 44 L${66+w} 54 Q${63+w} 68 50 70 Q${37-w} 68 ${34-w} 54Z" fill="${s[0]}" ${O}/>
+  <path d="M${36-w} 56 Q40 66 50 68 Q60 66 ${64+w} 56 Q60 63 50 64 Q40 63 ${36-w} 56Z" fill="${s[1]}" opacity=".45"/>`;
+ const brows=(t='n',c=K)=>({n:`<path d="M37 39 Q41 36 46 38.5 M54 38.5 Q59 36 63 39" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+  sly:`<path d="M37 39.5 Q41 38 46 40 M54 38 Q59 34.5 63.5 37.5" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`,
+  up:`<path d="M37 37 Q41 33.5 46 36 M54 36 Q59 33.5 63 37" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`,
+  bushy:`<path d="M36 39 Q41 34 47 38 M53 38 Q59 34 64 39" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
+  thin:`<path d="M37.5 38.5 Q41.5 36 46 37.8 M54 37.8 Q58.5 36 62.5 38.5" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`})[t];
+ const eye=(x,iris,lid)=>`<path d="M${x-4.6} 45 Q${x} 41 ${x+4.6} 45 Q${x} 48.4 ${x-4.6} 45Z" fill="#fff" ${O}/><circle cx="${x+.3}" cy="45" r="2.3" fill="${iris}"/><circle cx="${x+.3}" cy="45" r="1.1" fill="${K}"/><circle cx="${x+1}" cy="44.2" r=".6" fill="#fff"/>${lid?`<path d="M${x-4.9} 45.2 Q${x} 40.2 ${x+4.9} 45.2 L${x+4.9} 44.4 Q${x} 42.6 ${x-4.9} 44.4Z" fill="${lid}" ${O}/>`:''}`;
+ const eyes=(t='n',iris='#4a3020',skin)=>({n:eye(41,iris)+eye(59,iris),
+  lids:eye(41,iris,skin)+eye(59,iris,skin),
+  wink:eye(41,iris)+`<path d="M54.5 45 Q59 47.5 63.5 44.5" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`,
+  closed:`<path d="M36.5 45 Q41 47.5 45.5 45 M54.5 45 Q59 47.5 63.5 45" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`})[t];
+ const nose=(s,big)=>big?`<path d="M50 44 Q46 54 47 57 Q50 60 54 57 Q55 54 52 46" fill="${s[1]}" ${O}/>`:`<path d="M50.5 46 Q47.5 53 48.5 55.5 Q50.5 57 53 55.5" fill="none" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>`;
+ const mouth=t=>({smile:`<path d="M43.5 60 Q50 65.5 56.5 60" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`,
+  smirk:`<path d="M44 61 Q51 63.5 57 58.5" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`,
+  grin:`<path d="M42 59 Q50 68 58 59 Z" fill="#fff" ${O}/><path d="M42.5 59.5 L57.5 59.5" stroke="${K}" stroke-width="1"/>`,
+  lips:`<path d="M44 60.5 Q47 58.5 50 60 Q53 58.5 56 60.5 Q50 65.5 44 60.5Z" fill="#c62845" ${O}/>`})[t];
+ const blush=`<ellipse cx="38" cy="54" rx="3.6" ry="2.2" fill="#f07a7a" opacity=".35"/><ellipse cx="62" cy="54" rx="3.6" ry="2.2" fill="#f07a7a" opacity=".35"/>`;
+ const cigar=`<path d="M55 61 L72 56.5 L73.4 60.5 L56.4 64.6Z" fill="#8a4b22" ${O}/><path d="M60 59.8 L61.3 63.4" stroke="#e8b73a" stroke-width="1.6"/><path d="M71.6 56.9 L73.2 60.6" stroke="#ff7a1a" stroke-width="2.4"/>
+  <path d="M74 54 Q71 48 76 44 Q81 40 77 34 Q75 30 79 26" fill="none" stroke="#e8e8e8" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>`;
+ const pipe=`<path d="M56 62 Q64 64 68 66 L69 70" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><path d="M65 66 L73 66 L72 75 Q69 77 66 75Z" fill="#6b3a1a" ${O}/>`;
+ const specs=(round,c=K)=>round?`<circle cx="41" cy="45" r="6" fill="#ffffff22" stroke="${c}" stroke-width="1.8"/><circle cx="59" cy="45" r="6" fill="#ffffff22" stroke="${c}" stroke-width="1.8"/><path d="M47 45 Q50 43 53 45 M35 44 L32 43 M65 44 L68 43" stroke="${c}" stroke-width="1.8" fill="none"/>`
+  :`<rect x="34" y="41" width="13" height="8.5" rx="2.5" fill="#ffffff22" stroke="${c}" stroke-width="1.8"/><rect x="53" y="41" width="13" height="8.5" rx="2.5" fill="#ffffff22" stroke="${c}" stroke-width="1.8"/><path d="M47 44.5 Q50 43 53 44.5 M34 44 L32 43 M66 44 L68 43" stroke="${c}" stroke-width="1.8" fill="none"/>`;
+ const shades=`<path d="M33 41 L47 41 Q47 50 40.5 50 Q34 50 33 41Z M53 41 L67 41 Q66 50 59.5 50 Q53 50 53 41Z" fill="#111" ${O}/><path d="M47 42 L53 42" stroke="${K}" stroke-width="1.8"/><path d="M36 43 L40 43" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>`;
+ const monocle=`<circle cx="59" cy="45" r="6.2" fill="#ffffff26" stroke="#e8b73a" stroke-width="2"/><path d="M64 49 Q70 62 66 80" fill="none" stroke="#e8b73a" stroke-width="1"/>`;
+ const stache=(t,c)=>({pencil:`<path d="M44 57.5 Q50 55.5 56 57.5" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
+  handle:`<path d="M50 56 Q44 54 40 57 Q37 59 36 56 Q37 61 42 60 Q47 59.5 50 58 Q53 59.5 58 60 Q63 61 64 56 Q63 59 60 57 Q56 54 50 56Z" fill="${c}" ${O}/>`,
+  walrus:`<path d="M42 55 Q50 52 58 55 Q60 61 56 61 Q53 58 50 59 Q47 58 44 61 Q40 61 42 55Z" fill="${c}" ${O}/>`,
+  chevron:`<path d="M43 57 Q50 53.5 57 57 Q55 59.5 50 58.5 Q45 59.5 43 57Z" fill="${c}" ${O}/>`})[t];
+ const beard=c=>`<path d="M34 52 Q36 66 44 71 Q50 75 56 71 Q64 66 66 52 Q63 60 56 62 Q50 60 44 62 Q37 60 34 52Z" fill="${c}" ${O}/>`;
+ const hair={
+  slick:c=>`<path d="M32 44 Q30 22 50 21 Q70 22 68 44 Q66 32 58 30 Q46 27 38 32 Q33 36 32 44Z" fill="${c}" ${O}/><path d="M40 27 Q50 24 62 28" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.4"/>`,
+  part:c=>`<path d="M32 46 Q29 22 50 21 Q71 21 68 46 Q67 34 62 31 Q55 33 44 31 Q36 33 32 46Z" fill="${c}" ${O}/><path d="M44 22 Q42 27 44 31" fill="none" stroke="${K}" stroke-width="1.2"/>`,
+  sides:c=>`<path d="M31.5 50 Q31 38 34 34 Q35 42 36 47Z M68.5 50 Q69 38 66 34 Q65 42 64 47Z" fill="${c}" ${O}/>`,
+  bob:c=>`<path d="M28 62 Q22 46 30 32 Q38 18 52 20 Q68 20 72 34 Q78 48 72 62 Q70 54 67 50 Q68 38 60 32 Q50 30 42 33 Q33 38 33 50 Q30 56 28 62Z" fill="${c}" ${O}/><path d="M40 27 q4 -3 8 0 M54 27 q4 -3 8 0" fill="none" stroke="${K}" stroke-opacity=".5" stroke-width="1.2"/>`,
+  longback:c=>`<path d="M26 82 Q20 52 28 32 Q38 16 52 18 Q72 18 74 38 Q80 60 74 82Z" fill="${c}" ${O}/>`,
+  longfront:c=>`<path d="M32 50 Q30 28 50 24 Q70 28 68 50 Q66 36 56 32 Q46 30 40 36 Q34 42 32 50Z" fill="${c}" ${O}/>`,
+  bun:c=>`<circle cx="50" cy="17" r="8" fill="${c}" ${O}/><path d="M32 46 Q30 24 50 23 Q70 24 68 46 Q66 34 58 31 Q50 29 42 31 Q34 34 32 46Z" fill="${c}" ${O}/>`,
+  pony:c=>`<path d="M66 30 Q80 34 76 58 Q74 66 70 70 Q73 56 66 44Z" fill="${c}" ${O}/><path d="M32 46 Q29 22 50 21 Q71 22 68 46 Q66 32 54 30 Q40 31 32 46Z" fill="${c}" ${O}/>`,
+  curls:c=>`<path d="M31 46 Q26 34 32 28 Q34 20 42 21 Q46 16 52 19 Q58 16 63 21 Q71 21 70 29 Q75 36 69 46 Q68 36 62 33 Q52 30 40 33 Q33 37 31 46Z" fill="${c}" ${O}/>`,
+  buzz:c=>`<path d="M33 42 Q32 24 50 24 Q68 24 67 42 Q64 30 50 29 Q36 30 33 42Z" fill="${c}" ${O}/>`};
+ const hat={
+  fedora:(c,b='#1b1b1f')=>`<path d="M14 33 Q50 22 86 33 Q88 38 80 37 Q50 29 20 37 Q12 38 14 33Z" fill="${c}" ${O}/><path d="M30 31 Q30 12 42 9 Q50 13 58 9 Q70 12 70 31 Q50 26 30 31Z" fill="${c}" ${O}/><path d="M30.5 26 Q50 21 69.5 26 L70 31 Q50 26 30 31Z" fill="${b}" ${O}/><path d="M44 10 Q50 16 56 10" fill="none" stroke="${K}" stroke-width="1.2"/>`,
+  top:(c,b='#8a1c2a')=>`<path d="M34 28 L35 4 Q50 1 65 4 L66 28Z" fill="${c}" ${O}/><path d="M35 22 L65 22 L66 28 L34 28Z" fill="${b}" ${O}/><path d="M22 30 Q50 22 78 30 Q80 34 72 33 Q50 28 28 33 Q20 34 22 30Z" fill="${c}" ${O}/><path d="M40 6 L40 20" stroke="#fff" stroke-opacity=".2" stroke-width="2.4"/>`,
+  bowler:c=>`<path d="M31 31 Q30 12 50 11 Q70 12 69 31Z" fill="${c}" ${O}/><path d="M24 32 Q50 26 76 32 Q77 36 70 35 Q50 31 30 35 Q23 36 24 32Z" fill="${c}" ${O}/><path d="M31 27 Q50 24 69 27 L69 31 Q50 28 31 31Z" fill="#3a2a1a" ${O}/>`,
+  cowboy:c=>`<path d="M8 30 Q14 40 30 34 Q50 30 70 34 Q86 40 92 30 Q86 42 70 42 Q50 38 30 42 Q14 42 8 30Z" fill="${c}" ${O}/><path d="M31 35 Q30 12 42 12 Q50 17 58 12 Q70 12 69 35 Q50 31 31 35Z" fill="${c}" ${O}/><path d="M31 30 Q50 26 69 30 L69 35 Q50 31 31 35Z" fill="#5a3a1a" ${O}/><circle cx="50" cy="31" r="1.8" fill="#e8b73a"/>`,
+  newsboy:c=>`<path d="M29 34 Q26 16 50 15 Q76 15 72 33 Q50 28 29 34Z" fill="${c}" ${O}/><path d="M30 34 Q46 29 60 32 Q50 40 34 38Z" fill="${c}" ${O}/><circle cx="50" cy="16" r="2" fill="${c}" ${O}/><path d="M38 18 Q46 26 44 32 M62 18 Q56 26 58 31" fill="none" stroke="${K}" stroke-opacity=".5" stroke-width="1"/>`,
+  lady:(c,f='#e8574a')=>`<path d="M10 33 Q50 18 90 33 Q90 40 78 37 Q50 30 22 37 Q10 40 10 33Z" fill="${c}" ${O}/><path d="M32 29 Q34 12 50 12 Q66 12 68 29 Q50 25 32 29Z" fill="${c}" ${O}/><path d="M33 25 Q50 21 67 25 L68 29 Q50 25 32 29Z" fill="#c62845"/><circle cx="66" cy="24" r="5" fill="${f}" ${O}/><circle cx="66" cy="24" r="1.8" fill="#ffd54a"/><path d="M70 22 Q84 6 76 4 Q80 14 70 20" fill="#fffaf0" ${O}/>`,
+  visor:c=>`<path d="M28 36 Q50 26 72 36 Q74 44 62 42 Q50 38 38 42 Q26 44 28 36Z" fill="${c}" fill-opacity=".85" ${O}/><path d="M30 34 Q50 28 70 34" fill="none" stroke="${K}" stroke-width="3"/>`,
+  phones:c=>`<path d="M30 46 Q28 18 50 17 Q72 18 70 46" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M30 46 Q28 18 50 17 Q72 18 70 46" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/><rect x="25" y="42" width="8" height="13" rx="3" fill="${c}" ${O}/><rect x="67" y="42" width="8" height="13" rx="3" fill="${c}" ${O}/>`};
+ const pearls=`<g fill="#fffaf0" ${O} stroke-width=".9">${[43,46,49,52,55,58].map((x,i)=>`<circle cx="${x-.5}" cy="${77.5-Math.abs(i-2.5)*.9}" r="1.6"/>`).join('')}</g>`;
+ const chain=`<path d="M42 73 Q50 84 58 73" fill="none" stroke="#ffd54a" stroke-width="2.2" stroke-dasharray="2 1.2"/><circle cx="50" cy="80" r="3" fill="#ffd54a" ${O}/><text x="50" y="81.4" font-size="4" font-weight="900" text-anchor="middle" fill="#8a5a10" font-family="Arial">$</text>`;
+ const earrings=c=>`<circle cx="31" cy="56" r="2.2" fill="${c}" ${O}/><circle cx="69" cy="56" r="2.2" fill="${c}" ${O}/>`;
+ const vest=c=>`<path d="M41 72 L50 86 L59 72 L66 76 L64 100 L36 100 L34 76Z" fill="${c}" ${O}/><circle cx="50" cy="90" r="1.2" fill="#e8b73a"/><circle cx="50" cy="96" r="1.2" fill="#e8b73a"/>`;
+ const hoodie=c=>`<path d="M6 100 Q8 80 30 74 L40 70 Q50 78 60 70 L70 74 Q92 80 94 100Z" fill="${c}" ${O}/><path d="M40 70 Q50 82 60 70" fill="none" stroke="${K}" stroke-width="1.8"/><path d="M46 78 L45 90 M54 78 L55 90" stroke="#fffaf0" stroke-width="1.4"/>`;
+ const top=c=>`<path d="M8 100 Q10 82 28 77 L42 72 Q50 80 58 72 L72 77 Q90 82 92 100Z" fill="${c}" ${O}/><path d="M42 72 Q50 82 58 72" fill="none" stroke="${K}" stroke-width="1.8"/>`;
+ const braces=c=>`<path d="M36 76 L40 100 M64 76 L60 100" stroke="${c}" stroke-width="3.4"/>`;
+ /* ---- the cast ---- */
+ const P=(id,name,quirk,bgc,parts)=>({id,name,quirk,art:back(id,bgc[0],bgc[1])+`<g clip-path="url(#${id}cl)">${chart()}<g transform="translate(50 62) scale(1.17) translate(-50 -52)">${parts}</g></g>`+rim(id)});
+ const L=[
+  P('boss','The Boss','Never sells, never smiles for free',['#1c3a2c','#07140e'],
+    neck(SK.b)+suit('boss','#2a2f45',{stripes:1,tie:'#c62828',lap:'#22263a'})+face(SK.b,1)+hair.sides('#4a2a14')+brows('sly')+eyes('lids','#7a5030',SK.b[0])+nose(SK.b,1)+mouth('smirk')+cigar+hat.fedora('#5a5560')),
+  P('tycoon','Top Hat Tycoon','Old money, older jokes',['#1c2e4a','#070d18'],
+    neck(SK.a)+suit('tycoon','#1b1b28',{tie:'bow',tc:'#1b1b1f',lap:'#2a2a3a',hank:'#fffaf0'})+face(SK.a)+hair.sides('#e8e8ee')+brows('bushy','#e8e8ee')+eyes('n','#4a6a9a')+nose(SK.a,1)+stache('handle','#f2f2f6')+monocle+hat.top('#1b1b1f')+blush),
+  P('wendy','Wall Street Wendy','Closes deals before breakfast',['#3a1c3a','#12060f'],
+    hair.longback('#3a2010')+neck(SK.b)+suit('wendy','#7a1f3a',{shirt:'#fbf7ee',lap:'#5f1530'})+face(SK.b)+hair.longfront('#3a2010')+brows('thin')+eyes('n','#3a6a3a')+nose(SK.b)+mouth('lips')+earrings('#ffd54a')+pearls+blush),
+  P('floor','Floor Trader Frank','Yells BUY at the top of his lungs',['#2a3a1c','#0d1407'],
+    neck(SK.c)+suit('floor','#3a6ab8',{tie:'#ffd54a',lap:'#2f5a9e'})+`<rect x="62" y="80" width="14" height="9" rx="1" fill="#fffaf0" ${O}/><text x="69" y="86.8" font-size="5.5" font-weight="900" text-anchor="middle" fill="#2a1608" font-family="Arial">BUY</text>`+face(SK.c)+hair.curls('#3a2414')+brows('up')+eyes('n')+nose(SK.c)+mouth('grin')+`<path d="M66 34 L80 22" stroke="#ffd54a" stroke-width="2.6" stroke-linecap="round"/><path d="M80 22 L83 19" stroke="#f28aa5" stroke-width="2.6" stroke-linecap="round"/>`),
+  P('granny','Granny Bonds','Knits while her bonds mature',['#2e1c3a','#0e0712'],
+    neck(SK.a)+top('#8c5aa8')+face(SK.a)+hair.bun('#dcdce4')+brows('thin','#9a9aa8')+eyes('n','#4a6a9a')+nose(SK.a)+mouth('smile')+specs(true,'#8a5a2a')+pearls+blush+`<path d="M72 98 L88 74 M80 98 L76 72" stroke="#d9c39a" stroke-width="2" stroke-linecap="round"/><circle cx="80" cy="88" r="6" fill="#e8574a" ${O}/>`),
+  P('whale','The Whale','Moves markets just by sneezing',['#0d2a3a','#03101a'],
+    neck(SK.d)+suit('whale','#1b1b1f',{shirt:'#2a2a2a',lap:'#111'})+chain+face(SK.d,2)+brows('n')+shades+nose(SK.d,1)+mouth('smirk')+`<path d="M38 28 Q50 24 62 28" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>`),
+  P('pete','Penny Stock Pete','Has a hot tip. Always.',['#3a2a1c','#140c06'],
+    neck(SK.a)+top('#fbf7ee')+braces('#8a1c2a')+`<path d="M46 74 L54 74 L52 79 L48 79Z" fill="#1b1b1f"/>`+face(SK.a)+hair.part('#c9702a')+brows('up','#a85a20')+eyes('wink','#4a8ac9')+nose(SK.a)+mouth('grin')+`<g fill="#c9702a" opacity=".55"><circle cx="39" cy="53" r=".9"/><circle cx="42" cy="55" r=".9"/><circle cx="58" cy="55" r=".9"/><circle cx="61" cy="53" r=".9"/></g>`+hat.newsboy('#6a6a5a')),
+  P('madame','Madame Dividend','Collects checks like stamps',['#3a1c1c','#140606'],
+    neck(SK.c)+top('#1b1b1f')+`<path d="M10 100 Q20 76 32 78 Q24 84 26 100Z M90 100 Q80 76 68 78 Q76 84 74 100Z" fill="#f2a7c8" ${O}/>`+face(SK.c)+hair.bob('#7a2a1a')+brows('thin')+eyes('lids','#5a3a20',SK.c[0])+nose(SK.c)+mouth('lips')+earrings('#7cf0a8')+pearls+hat.lady('#1b1b1f')+blush),
+  P('bert','Bowler Bert','Brings an umbrella to every crash',['#1c2a3a','#060c14'],
+    neck(SK.b)+suit('bert','#4a4a52',{tie:'#2f6a3a',lap:'#3a3a42'})+face(SK.b)+hair.sides('#3a2414')+brows('n')+eyes('n')+nose(SK.b)+stache('pencil',K)+mouth('smile')+hat.bowler('#1b1b1f')+`<path d="M84 100 L82 72 Q82 66 88 68" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>`),
+  P('baron','The Oil Baron','Struck it rich in Texas tea',['#3a2a10','#140c03'],
+    neck(SK.c)+suit('baron','#f2ead8',{lap:'#e2d6bc'})+`<path d="M48.5 76 L47 92 M51.5 76 L53 92" stroke="${K}" stroke-width="1.6"/><circle cx="50" cy="76" r="3" fill="#3fbfbf" ${O}/>`+face(SK.c,1)+brows('bushy','#5a3a1a')+eyes('n')+nose(SK.c,1)+stache('walrus','#7a4a24')+mouth('grin')+hat.cowboy('#e8d6b4')),
+  P('kid','Crypto Kid','HODLs through every storm',['#1c1c3a','#060614'],
+    neck(SK.b)+hoodie('#3a3a4a')+face(SK.b)+hair.buzz('#1b1b1f')+brows('n')+shades+nose(SK.b)+mouth('smirk')+hat.phones('#7cf0a8')),
+  P('sal','Slick Sal','Could sell sand in the desert',['#1c3a3a','#071414'],
+    neck(SK.e)+top('#fbf7ee')+braces('#c62828')+`<path d="M48 74 L52 74 L53.5 78 L50.5 98 L49.5 98 L46.5 78Z" fill="#e8b73a" ${O}/>`+face(SK.e)+hair.slick('#1b1b1f')+brows('sly')+eyes('lids','#3a2010',SK.e[0])+nose(SK.e)+mouth('smirk')+`<rect x="70" y="48" width="8" height="16" rx="2" fill="#2a2a2a" ${O} transform="rotate(14 74 56)"/>`),
+  P('prof','Professor Bull','Has a chart for everything',['#2a1c10','#0e0703'],
+    neck(SK.a)+suit('prof','#8a6a42',{tie:'bow',tc:'#2f6a3a',lap:'#7a5a36'})+face(SK.a)+hair.sides('#bdbdc6')+beard('#cfcfd8')+brows('bushy','#cfcfd8')+eyes('n')+specs(false)+nose(SK.a)+stache('chevron','#cfcfd8')+pipe),
+  P('luck','Lady Luck','Rolls the dice, never blinks',['#1c3a20','#06140a'],
+    hair.longback('#c9422a')+neck(SK.b)+top('#fbf7ee')+vest('#2f6a3a')+face(SK.b)+hair.longfront('#c9422a')+brows('thin','#a8301a')+eyes('wink','#3a8a3a')+nose(SK.b)+mouth('lips')+earrings('#fffaf0')+hat.visor('#3fbf6a')+blush+`<rect x="70" y="78" width="10" height="10" rx="2" fill="#fffaf0" ${O} transform="rotate(-12 75 83)"/><circle cx="73.5" cy="81.5" r="1" fill="${K}"/><circle cx="76.5" cy="84.5" r="1" fill="${K}"/>`),
+  P('uncle','Uncle Moneybags','Counts his coins twice a day',['#3a3010','#141003'],
+    neck(SK.a)+suit('uncle','#1b1b28',{lap:'#2a2a3a'})+vest('#c62828')+`<path d="M50 77 L43 73 L43 81Z M50 77 L57 73 L57 81Z" fill="#1b1b1f" ${O}/>`+face(SK.a,2)+beard('#f2f2f6')+brows('bushy','#f2f2f6')+eyes('closed')+nose(SK.a,1)+stache('walrus','#f2f2f6')+blush+hat.top('#2f6a3a','#1b1b1f')+`<circle cx="82" cy="86" r="8" fill="#ffd54a" ${O}/><text x="82" y="89.4" font-size="9" font-weight="900" text-anchor="middle" fill="#8a5a10" font-family="Arial">$</text>`),
+  P('exec','Ms. Ticker','Reads the market like a menu',['#102a3a','#030e14'],
+    neck(SK.d)+suit('exec','#e8e2d6',{shirt:'#1b1b1f',lap:'#d6cfc2'})+face(SK.d)+hair.pony('#1b1b1f')+brows('thin')+eyes('n','#3a2414')+specs(false,'#c62828')+nose(SK.d)+mouth('lips')+earrings('#ffd54a')+`<rect x="68" y="76" width="16" height="21" rx="2.5" fill="#1b1b1f" ${O} transform="rotate(10 76 86)"/><path d="M71 92 L74 87 L77 89 L81 82" fill="none" stroke="#3fe07a" stroke-width="1.6" transform="rotate(10 76 86)"/>`)
+ ];
+ const byId=Object.fromEntries(L.map(a=>[a.id,a]));
+ const hash=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return h};
+ const get=id=>byId[id]||null;
+ // someone who hasn't picked yet gets a steady default from their id
+ const fallback=key=>L[hash(key)%L.length].id;
+ const svg=(id,key)=>{const a=get(id)||get(fallback(key));return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${a.art}</svg>`};
+ return {list:L,get,svg,fallback};
+})();
+window.ST_AVATARS=ST_AVATARS;
+/* AVATARS-END */
+
 {
 const STOCKS=[['grain','Grain','#d9944a'],['tech','Tech','#c46fd6'],['oil','Oil','#5b5b62'],['bonds','Bonds','#4fb286'],['ind','Industrial','#5b8fd6','Indust.'],['gold','Gold','#e1ad21']];
 const IDS=STOCKS.map(s=>s[0]);const SHORTN=Object.fromEntries(STOCKS.map(s=>[s[0],s[3]||s[1]]));const SNAME=Object.fromEntries(STOCKS.map(s=>[s[0],s[1]]));const SCOL=Object.fromEntries(STOCKS.map(s=>[s[0],s[2]]));
@@ -1847,7 +2004,30 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 
 /* ---------- game rules (pure) ---------- */
 const freshMarket=cash=>({v:V,ver:0,startCash:cash||START_CASH,gameId:'g'+Date.now().toString(36),startedAt:Date.now(),prices:Object.fromEntries(IDS.map(i=>[i,PAR])),seq:0,actions:[],log:[],turn:0,ended:false});
-const freshPlayer=(gameId,name,applied,cash)=>({gameId,name,pending:false,cash:cash||START_CASH,shares:Object.fromEntries(IDS.map(i=>[i,0])),applied:applied||0,joinedAt:Date.now(),trades:[]});
+const myAv=()=>{let a='';try{a=localStorage.getItem('st-avatar')||''}catch(e){}return ST_AVATARS.get(a)?a:''};
+const avOf=(id,p)=>(p&&p.av&&ST_AVATARS.get(p.av))?p.av:ST_AVATARS.fallback(id);
+const avHtml=(id,p,cls)=>`<span class="av ${cls||''}" title="${esc(((ST_AVATARS.get(avOf(id,p))||{}).name)||'')}">${ST_AVATARS.svg(avOf(id,p),id)}</span>`;
+/* choose your character: a grid of all of them; tap one to see its quirk, then Save */
+function pickAvatar(opts){opts=opts||{};return new Promise(res=>{const cur=myAv()||ST_AVATARS.fallback(uid||'x');let sel=cur;
+ const el=document.createElement('div');el.className='avpick';el.setAttribute('role','dialog');el.setAttribute('aria-label','Choose your character');
+ const tiles=ST_AVATARS.list.map(a=>`<button type="button" class="avt${a.id===sel?' on':''}" data-av="${a.id}" aria-label="${esc(a.name)}"><span class="av">${ST_AVATARS.svg(a.id)}</span><b>${esc(a.name)}</b></button>`).join('');
+ el.innerHTML=`<div class="avpc"><h2>${esc(opts.title||'Choose your character')}</h2>
+  <div class="avsel"><span class="av avbig" id="avBig"></span><div><b id="avNm"></b><p id="avQk"></p></div></div>
+  <div class="avg">${tiles}</div>
+  <div class="avbtns"><button class="btn" id="avOk" type="button">${esc(opts.ok||'Save')}</button><button class="avx" id="avNo" type="button">${esc(opts.cancel||'Cancel')}</button></div></div>`;
+ document.body.appendChild(el);
+ const show=()=>{const a=ST_AVATARS.get(sel);$('#avBig').innerHTML=ST_AVATARS.svg(sel);$('#avNm').textContent=a.name;$('#avQk').textContent=a.quirk;
+  el.querySelectorAll('.avt').forEach(b=>b.classList.toggle('on',b.dataset.av===sel))};show();
+ const done=v=>{removeEventListener('keydown',key,true);el.remove();res(v)};
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();done(null)}};addEventListener('keydown',key,true);
+ el.querySelector('.avg').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;sel=b.dataset.av;show();try{tick()}catch(x){}};
+ $('#avNo').onclick=()=>done(null);el.onclick=e=>{if(e.target===el)done(null)};
+ $('#avOk').onclick=()=>{try{localStorage.setItem('st-avatar',sel)}catch(e){}
+  try{window.STAvatarSaved&&STAvatarSaved(sel)}catch(e){}
+  if(mode==='online'&&market&&players[uid]&&players[uid].gameId===market.gameId&&players[uid].av!==sel)updatePlayer(uid,c=>({...c,av:sel}));
+  render();done(sel)}})}
+window.STPickAvatar=pickAvatar;window.STAvSvg=(id,key)=>ST_AVATARS.svg(id,key);
+const freshPlayer=(gameId,name,applied,cash)=>({gameId,name,av:myAv()||ST_AVATARS.fallback(uid||name),pending:false,cash:cash||START_CASH,shares:Object.fromEntries(IDS.map(i=>[i,0])),applied:applied||0,joinedAt:Date.now(),trades:[]});
 
 /* long games: drop split/crash/dividend records every player has already applied, so the game data stays small */
 function trimActions(m){const acts=m.actions||[];if(acts.length<40)return m;
@@ -2043,7 +2223,7 @@ function drawPlayers(m){const l=$('#plList');if(!l)return;const o=inGame();windo
  const sb=new Set(stillBuying().map(([id])=>id)),t=!m.ended&&!sb.size&&!autoOf(m).on?turnId():null,cols=PCOL(false),tw=new Set(tradingNow().map(([id])=>id));
  const rows=o.map(([id,p],i)=>({id,p,i}));
  const ON=window.ST_ONLINE||null,off=id=>!!(ON&&id!==uid&&!ON.has(id));
- setHTML(l,rows.map(({id,p,i})=>`<li class="${id===t?'turn':''}${off(id)?' off':''}"><i style="background:${cols[i%cols.length]}"></i><span class="plnm">${esc(p.name)}${id===uid?' <em>you</em>':''}</span><small>${id===t?'<em class="tn">rolling</em>':''}${tw.has(id)?'<em class="tr">trading</em>':''}${sb.has(id)?'<em class="by">buying</em>':''}${off(id)?'<em class="of">offline</em>':''}</small></li>`).join(''))}
+ setHTML(l,rows.map(({id,p,i})=>`<li class="${id===t?'turn':''}${off(id)?' off':''}"><i style="background:${cols[i%cols.length]}"></i><span class="plnm">${avHtml(id,p,'avs')}${esc(p.name)}${id===uid?' <em>you</em>':''}</span><small>${id===t?'<em class="tn">rolling</em>':''}${tw.has(id)?'<em class="tr">trading</em>':''}${sb.has(id)?'<em class="by">buying</em>':''}${off(id)?'<em class="of">offline</em>':''}</small></li>`).join(''))}
 window.STOnlineChanged=()=>{try{if(window.__lastPlM!==undefined)drawPlayers(window.__lastPlM)}catch(e){}try{if(market&&!busy)renderSoon()}catch(e){}};
 /* share counts are worn paper notes pinned to the board */
 document.documentElement.classList.add('own7');setTimeout(drawPiles,60);
@@ -2262,7 +2442,7 @@ function showGameOver(m,orderIn){
  const order=orderIn||inGame(),cols=PCOL(false),colorOf={};order.forEach(([id],i)=>colorOf[id]=cols[i%cols.length]);
  const rows=order.map(([id,p])=>({id,name:p.name,w:worth(p,m)})).sort((a,b)=>b.w-a.w);
  const top=rows.length?rows[0].w:0,nWin=rows.filter(r=>r.w===top).length,rk=rows.map((r,i)=>rows.findIndex(q=>q.w===r.w)+1);
- $('#goList').innerHTML=rows.map((r,i)=>`<li style="--pc:${colorOf[r.id]}"><span class="rk">${rk[i]}</span><span class="tr">${rk[i]<=3?TROPHY(rk[i]):''}</span><span class="nm">${esc(r.name)}${r.w===top?`<span class="crown">${nWin>1?'Tie!':'Winner!'}</span>`:''}</span><span class="w num">${moneyA(r.w)}</span></li>`).join('');
+ $('#goList').innerHTML=rows.map((r,i)=>`<li style="--pc:${colorOf[r.id]}"><span class="rk">${rk[i]}</span><span class="tr">${rk[i]<=3?TROPHY(rk[i]):''}</span><span class="nm">${avHtml(r.id,players[r.id],'avg')}${esc(r.name)}${r.w===top?`<span class="crown">${nWin>1?'Tie!':'Winner!'}</span>`:''}</span><span class="w num">${moneyA(r.w)}</span></li>`).join('');
  $('#goT').textContent=nWin>1?'Game Results · it’s a tie!':'Game Results';
  const box=$('#goChartBox');box.classList.remove('in');$('#goSvg').innerHTML='';$('#goConf').innerHTML='';
  $('#go').hidden=false;try{goWatch()}catch(e){}
@@ -2453,7 +2633,7 @@ function meCard(me,order){
   let nm='';try{nm=localStorage.getItem('ticker-night-name')||''}catch(e){}nm=nm||(players[uid]&&players[uid].name)||defaultName;
   return`<h2>Join the game</h2><label for="jn">Your name</label><div class="row"><input id="jn" type="text" maxlength="20" value="${esc(nm)}" placeholder="e.g. Grandpa" style="flex:2 1 180px"><button class="btn" id="joinBtn">Join</button></div>`;
  }
- return`<h2><button class="nmEdit" id="nmEdit" aria-label="Change your name">${esc(me.name)}<i aria-hidden="true">✎</i></button></h2>${moneyHtml(me)}`;
+ return`<h2><button class="avMe" id="avMe" type="button" aria-label="Choose your character">${avHtml(uid,me,'avm')}</button><button class="nmEdit" id="nmEdit" aria-label="Change your name">${esc(me.name)}<i aria-hidden="true">✎</i></button></h2>${moneyHtml(me)}`;
 }
 /* shrink a cash / net worth figure until it fits its box */
 function fitMoney(el){if(!el)return;el.style.removeProperty('font-size');const box=el.parentElement;if(!box||!box.clientWidth)return;
@@ -2468,6 +2648,7 @@ function bindMe(){
  {const jb0=$('#joinBtn');if(jb0&&!window.ST_SPECTATE&&window.ST_CODE&&plLoaded&&market&&!market.ended&&canWrite&&autoJoinFor!==market.gameId){let n='';try{n=(localStorage.getItem('ticker-night-name')||'').trim()}catch(e){}if(n){autoJoinFor=market.gameId;setTimeout(()=>{if($('#joinBtn'))join(n)},0)}}}
  const jb=$('#joinBtn');if(jb){jb.onclick=()=>join($('#jn').value);$('#jn').onkeydown=e=>{if(e.key==='Enter')join($('#jn').value)}}
  {const ne=$('#nmEdit');if(ne)ne.onclick=renameMe}
+ {const am=$('#avMe');if(am)am.onclick=()=>pickAvatar()}
 }
 function modeNote(){return''}
 
@@ -2615,7 +2796,10 @@ function onChange(){
   // download) my record each time one lands: just every 40 rolls, which lets the game clear its old dividend records
   if(market.seq-raw.applied>=40)updatePlayer(uid,c=>c)}}
  try{catchUpAway()}catch(e){}
+ // a character picked outside this game (or on another device) shows up on my seat
+ {const raw=players[uid],av=myAv();if(mode==='online'&&market&&raw&&raw.gameId===market.gameId&&av&&raw.av!==av&&avSyncFor!==market.gameId+av){avSyncFor=market.gameId+av;updatePlayer(uid,c=>({...c,av}))}}
 }
+let avSyncFor='';
 /* website: someone who's away can't save their own dividends and splits, which stops the game from clearing old records.
    The phone that runs the lobby saves them for them (at most every 15 s, only for players 30+ rolls behind). */
 let awayAt=0;
@@ -2866,7 +3050,7 @@ const REACTS=['😂','🔥','😱','💸','🚀','👏'],SAYS=['Sell! Sell!','To
 let chat={},chatSeen=new Set(),chatReady=false,chatOpen=false,chatPollT=null;
 function chatList(){if(!market)return[];return Object.values(chat).filter(c=>c&&c.g===market.gameId).sort((a,b)=>a.at-b.at).slice(-60)}
 function drawChat(){const l=$('#chatL');if(!l)return;const L=chatList();
- l.innerHTML=L.length?L.map(c=>`<li class="${c.u===uid?'me':''}${c.r?' re':''}"><b>${esc(c.u===uid?'You':c.n)}</b>${c.r?`<span class="em">${esc(c.r)}</span>`:`<span>${esc(c.t)}</span>`}</li>`).join(''):'<li class="none">No messages yet. Say hi!</li>';
+ l.innerHTML=L.length?L.map(c=>`<li class="${c.u===uid?'me':''}${c.r?' re':''}"><b>${avHtml(c.u,{av:c.a||(players[c.u]||{}).av},'avc')}${esc(c.u===uid?'You':c.n)}</b>${c.r?`<span class="em">${esc(c.r)}</span>`:`<span>${esc(c.t)}</span>`}</li>`).join(''):'<li class="none">No messages yet. Say hi!</li>';
  l.scrollTop=l.scrollHeight}
 function chatIncoming(c){if(c.u===uid||chatSeen.has(c.id))return;chatSeen.add(c.id);if(!chatReady||!market||c.g!==market.gameId||Date.now()-c.at>60000)return;
  if(c.r)emojiBurst(c.r,c.n);else{const b=$('#cbub');const d=document.createElement('div');d.innerHTML=`<b>${esc(c.n)}</b> ${esc(c.t)}`;b.appendChild(d);setTimeout(()=>d.classList.add('out'),3600);setTimeout(()=>d.remove(),4100);while(b.children.length>3)b.firstChild.remove()}
@@ -2876,7 +3060,7 @@ async function chatFetch(){if(mode!=='online'||!db||document.hidden)return;try{c
 function startChat(){if(!db)return;chat={};chatSeen=new Set();chatReady=false;placeChat();try{unsubs.push(db.collection('chat').onSnapshot(q=>chatMerge(q.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id}))),()=>{}))}catch(e){}
  clearInterval(chatPollT);chatPollT=setInterval(chatFetch,20000);setTimeout(()=>{if(!chatReady){chatReady=true}},4000)}
 async function sendChat(o){if(mode!=='online'||!db||!market)return;const me=getPl(uid);const name=(me&&me.name)||defaultName||'Someone';
- const id=Date.now().toString(36)+'_'+uid,c={g:market.gameId,u:uid,n:name,at:Date.now(),...o};chat[id]={...c,id};chatSeen.add(id);drawChat();
+ const id=Date.now().toString(36)+'_'+uid,c={g:market.gameId,u:uid,n:name,a:avOf(uid,me),at:Date.now(),...o};chat[id]={...c,id};chatSeen.add(id);drawChat();
  if(o.r)emojiBurst(o.r,null);
  try{await db.doc('chat/'+id).set(c);if(db.trimChat&&Math.random()<.2)db.trimChat()}catch(e){toast('Couldn’t send that. Try again.')}}
 function emojiBurst(e,who){if(who){const b=$('#cbub');const d=document.createElement('div');d.className='rx';d.innerHTML=`<b>${esc(who)}</b> <span class="rxe">${esc(e)}</span>`;b.appendChild(d);setTimeout(()=>d.classList.add('out'),2600);setTimeout(()=>d.remove(),3100);while(b.children.length>3)b.firstChild.remove()}}
@@ -2929,6 +3113,7 @@ function renameMe(){const id=activeId(),me=getPl(id);if(!me)return;const d=$('#n
  const isFs=isFsNow;
  const draw=()=>{const fsb=$('#fsBtn'),canFs=!!fsb&&!fsb.hidden&&!document.documentElement.classList.contains('pwa');
   menu.innerHTML=`<b>Settings</b>
+  ${market&&players[uid]&&players[uid].gameId===market.gameId?'<button data-a="av" role="menuitem"><span>Your character</span><em class="avmi">'+avHtml(uid,players[uid],'avs')+'</em></button>':''}
   <button data-a="snd" role="menuitemcheckbox" aria-checked="${soundOn}"><span>Sound</span><i class="tg ${soundOn?'on':''}"></i></button>
   ${canFs?`<button data-a="fs" role="menuitem"><span>${isFs()?'Exit full screen':'Full screen'}</span><em>⛶</em></button>`:''}
   ${window.ST_CODE&&window.STInvite&&market&&!market.ended?'<button data-a="invite" role="menuitem"><span>Invite players</span><em>＋</em></button>':''}
@@ -2941,6 +3126,7 @@ function renameMe(){const id=activeId(),me=getPl(id);if(!me)return;const d=$('#n
   else if(a==='fs'){close();$('#fsBtn').click()}
   else if(a==='leave'){close();leaveGame()}
   else if(a==='invite'){close();window.STInvite&&STInvite()}
+  else if(a==='av'){close();pickAvatar()}
   else if(a==='lobby'){close();if(tradeState)closeTrade();if(window.STBackToList)STBackToList();else location.href=location.pathname}};
  document.addEventListener('click',e=>{if(!e.isTrusted)return;if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))close()})}
 
