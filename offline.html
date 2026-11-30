@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8a1c2a">
+<title>Offline · Stock Ticker</title>
+<style>
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;background:#1a0d10;color:#fff6ec;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:20px;box-sizing:border-box}
+.c{max-width:420px;background:#24131a;border:2px solid #8f6a2a;border-radius:18px;padding:24px 22px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+h1{margin:0 0 6px;font-size:30px;color:#ffd9de;text-shadow:0 0 6px #ff3d63,0 0 16px #ff2d55}
+h2{margin:0 0 10px;font-size:20px;color:#f3d79a}
+p{margin:0 0 18px;color:#fff6eccc}
+button{font:700 18px system-ui,sans-serif;padding:12px 28px;border-radius:12px;border:0;background:#e8b73a;color:#2a1608;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="c">
+ <h1>Stock Ticker</h1>
+ <h2>You're offline</h2>
+ <p>Stock Ticker needs the internet to play with everyone. Check your Wi-Fi or data, then try again.</p>
+ <button onclick="location.reload()">Try again</button>
+</div>
+<script>addEventListener('online',()=>location.reload())</script>
+</body>
+</html>
